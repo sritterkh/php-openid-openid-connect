@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Authwerk\OpenIdConnect;
 
 use Authwerk\OAuth\Client\OAuthClient;
+use Authwerk\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Authwerk\OAuth\ClientAuth\PrivateKeyJwt;
 use Authwerk\OAuth\Exception\AuthwerkException;
 use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationCodeResult;
 use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationRedirect;
@@ -92,6 +94,34 @@ final class RelyingParty
     public function completeWithTransaction(ServerRequestInterface|array $response, AuthorizationTransaction $transaction): AuthenticationResult
     {
         return $this->result($this->oauth->authorizationCode()->completeWithTransaction($response, $transaction));
+    }
+
+    /**
+     * The public keys of the client (client authentication and decryption keys), e.g. to register them at the
+     * provider or to serve them at the client's "jwks_uri". Never contains private key material.
+     *
+     * @return array{keys: list<array<string, mixed>>}
+     *
+     * @throws AuthwerkException
+     */
+    public function publicJwks(): array
+    {
+        $keys = $this->oauth->context->environment->keys;
+        $references = [];
+        $authentication = $this->configuration->client->authentication;
+        if ($authentication instanceof PrivateKeyJwt || $authentication instanceof AutomaticClientAuthentication) {
+            $references[] = $authentication->key();
+        }
+        $references[] = $this->configuration->extension->options->idTokenDecryption?->keys;
+
+        $public = [];
+        foreach (array_filter($references) as $reference) {
+            foreach ($keys->keys($reference)->toPublic() as $key) {
+                $public[] = $key->toArray();
+            }
+        }
+
+        return ['keys' => $public];
     }
 
     /**
