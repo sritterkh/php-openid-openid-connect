@@ -14,6 +14,8 @@ use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
 use Authwerk\OAuth\Grant\AuthorizationCode\TransactionStore;
 use Authwerk\OAuth\Http\Environment;
 use Authwerk\OAuth\Metadata\MetadataResolver;
+use Authwerk\OAuth\Security\SecurityReport;
+use Authwerk\OAuth\Security\SecurityScorer;
 use Authwerk\OAuth\Token\TokenSet;
 use Authwerk\OpenIdConnect\Claims\ClaimSourceResolver;
 use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
@@ -23,6 +25,7 @@ use Authwerk\OpenIdConnect\IdToken\IdToken;
 use Authwerk\OpenIdConnect\Login\InitiatedLogin;
 use Authwerk\OpenIdConnect\Login\LoginInitiation;
 use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
+use Authwerk\OpenIdConnect\Security\OpenIdConnectSecurityCheck;
 use Authwerk\OpenIdConnect\UserInfo\UserInfo;
 use Authwerk\OpenIdConnect\UserInfo\UserInfoClient;
 use Psr\Http\Message\ServerRequestInterface;
@@ -94,6 +97,14 @@ final class RelyingParty
     public function completeWithTransaction(ServerRequestInterface|array $response, AuthorizationTransaction $transaction): AuthenticationResult
     {
         return $this->result($this->oauth->authorizationCode()->completeWithTransaction($response, $transaction));
+    }
+
+    /**
+     * Rates the security of configuration, provider and negotiated options, including OpenID Connect specifics.
+     */
+    public function assessSecurity(?SecurityScorer $scorer = null): SecurityReport
+    {
+        return ($scorer ?? new SecurityScorer())->withCheck(new OpenIdConnectSecurityCheck())->assessClient($this->oauth->context);
     }
 
     /**

@@ -24,3 +24,4 @@ All notable changes to `authwerk/openid-connect` are documented in this file. Th
 - WebFinger issuer discovery (Discovery 1.0, section 2).
 - `RelyingParty::publicJwks()` for registering client keys or serving the client's `jwks_uri`.
 - End-to-end tests against the test kit's provider.
+- `OpenIdConnectSecurityCheck` and `RelyingParty::assessSecurity()` for OpenID Connect specific findings.
