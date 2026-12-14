@@ -12,11 +12,17 @@ use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
 use Authwerk\OAuth\Grant\AuthorizationCode\TransactionStore;
 use Authwerk\OAuth\Http\Environment;
 use Authwerk\OAuth\Metadata\MetadataResolver;
+use Authwerk\OAuth\Token\TokenSet;
+use Authwerk\OpenIdConnect\Claims\ClaimSourceResolver;
 use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 use Authwerk\OpenIdConnect\Discovery\ProviderMetadata;
 use Authwerk\OpenIdConnect\Exception\InvalidIdTokenException;
 use Authwerk\OpenIdConnect\IdToken\IdToken;
+use Authwerk\OpenIdConnect\Login\InitiatedLogin;
+use Authwerk\OpenIdConnect\Login\LoginInitiation;
 use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
+use Authwerk\OpenIdConnect\UserInfo\UserInfo;
+use Authwerk\OpenIdConnect\UserInfo\UserInfoClient;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -32,6 +38,7 @@ final class RelyingParty
         public readonly RelyingPartyConfiguration $configuration,
         public readonly OAuthClient $oauth,
         private readonly OpenIdConnectState $state,
+        private readonly ?ClaimSourceResolver $claimSources = null,
     ) {}
 
     public static function create(RelyingPartyConfiguration $configuration, Environment $environment, ?MetadataResolver $metadataResolver = null): self
@@ -39,6 +46,14 @@ final class RelyingParty
         $oauth = OAuthClient::create($configuration->client, $environment, $metadataResolver);
 
         return new self($configuration, $oauth, $configuration->extension->state($oauth->context));
+    }
+
+    /**
+     * Returns a copy that resolves aggregated and distributed claims of the given trusted claims providers.
+     */
+    public function withClaimSourceResolver(ClaimSourceResolver $resolver): self
+    {
+        return new self($this->configuration, $this->oauth, $this->state, $resolver);
     }
 
     /**
@@ -80,6 +95,34 @@ final class RelyingParty
     }
 
     /**
+     * Fetches the UserInfo claims of the authenticated user.
+     *
+     * @throws AuthwerkException
+     */
+    public function userInfo(TokenSet $tokens, IdToken $idToken): UserInfo
+    {
+        return new UserInfoClient($this->state, $this->claimSources)->fetch($tokens, $idToken);
+    }
+
+    /**
+     * Validates a request to the "initiate_login_uri" (third-party initiated login). Start the returned
+     * authentication request with {@see authorize()}.
+     *
+     * @param list<string>|null $allowedTargetPrefixes allowed prefixes of "target_link_uri"; default: the origins of the redirect URIs
+     *
+     * @throws AuthwerkException
+     */
+    public function initiateLogin(ServerRequestInterface $request, ?array $allowedTargetPrefixes = null): InitiatedLogin
+    {
+        $allowedTargetPrefixes ??= array_values(array_unique(array_map(
+            static fn(string $uri): string => (string) parse_url($uri, \PHP_URL_SCHEME) . '://' . (string) parse_url($uri, \PHP_URL_HOST) . (parse_url($uri, \PHP_URL_PORT) === null ? '' : ':' . parse_url($uri, \PHP_URL_PORT)),
+            $this->configuration->client->redirectUris,
+        )));
+
+        return new LoginInitiation($this->configuration->client->issuer, $allowedTargetPrefixes)->handle($request);
+    }
+
+    /**
      * Refreshes the tokens. A new ID token must belong to the same authentication (OpenID Connect Core 1.0, 12.2).
      *
      * @throws AuthwerkException
@@ -89,7 +132,7 @@ final class RelyingParty
         $tokens = $this->oauth->refreshTokens()->refresh($previous->tokens);
         $raw = $tokens->parameter('id_token');
         if (!\is_string($raw)) {
-            return new AuthenticationResult($previous->idToken, $tokens, $previous->transaction);
+            return new AuthenticationResult($previous->idToken, $tokens, $previous->transaction, $previous->userInfo);
         }
 
         $idToken = $this->validated($raw);
@@ -107,7 +150,7 @@ final class RelyingParty
             throw InvalidIdTokenException::because(\sprintf('"%s" of the refreshed ID token differs from the original one', $mismatch));
         }
 
-        return new AuthenticationResult($idToken, $tokens, $previous->transaction);
+        return new AuthenticationResult($idToken, $tokens, $previous->transaction, $previous->userInfo);
     }
 
     private function result(AuthorizationCodeResult $result): AuthenticationResult
@@ -117,7 +160,13 @@ final class RelyingParty
             throw InvalidIdTokenException::because('the token response contains no ID token'); // @codeCoverageIgnore
         }
 
-        return new AuthenticationResult($this->validated($raw), $result->tokens, $result->transaction);
+        $idToken = $this->validated($raw);
+        $userInfo = null;
+        if ($this->state->options->fetchUserInfo && $this->providerMetadata()->userInfoEndpoint() !== null && $result->tokens->isBearer()) {
+            $userInfo = $this->userInfo($result->tokens, $idToken);
+        }
+
+        return new AuthenticationResult($idToken, $result->tokens, $result->transaction, $userInfo);
     }
 
     private function validated(string $raw): IdToken

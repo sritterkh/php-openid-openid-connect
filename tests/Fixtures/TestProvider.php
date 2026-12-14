@@ -35,6 +35,7 @@ final class TestProvider
         $this->test = new TestEnvironment($this->http);
         $this->tokens = new TokenFactory();
         $this->http->respond('GET', self::ISSUER . '/jwks', 200, $this->tokens->publicKeys()->toArray());
+        $this->http->respond('GET', self::ISSUER . '/userinfo', 200, ['sub' => 'user-123', 'name' => 'Alice Example', 'email' => 'alice@example.org', 'email_verified' => true]);
     }
 
     /**

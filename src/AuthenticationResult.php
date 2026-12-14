@@ -6,8 +6,10 @@ namespace Authwerk\OpenIdConnect;
 
 use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
 use Authwerk\OAuth\Token\TokenSet;
+use Authwerk\OpenIdConnect\Claims\Claims;
 use Authwerk\OpenIdConnect\IdToken\IdToken;
 use Authwerk\OpenIdConnect\Session\SessionBinding;
+use Authwerk\OpenIdConnect\UserInfo\UserInfo;
 
 /**
  * The outcome of a successful authentication.
@@ -18,7 +20,16 @@ final class AuthenticationResult
         public readonly IdToken $idToken,
         public readonly TokenSet $tokens,
         public readonly ?AuthorizationTransaction $transaction = null,
+        public readonly ?UserInfo $userInfo = null,
     ) {}
+
+    /**
+     * The end-user claims of ID token and UserInfo response combined.
+     */
+    public function claims(): Claims
+    {
+        return Claims::merge($this->idToken->claims, $this->userInfo === null ? [] : $this->userInfo->claims);
+    }
 
     public function subject(): string
     {

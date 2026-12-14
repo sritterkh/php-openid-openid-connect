@@ -16,3 +16,9 @@ All notable changes to `authwerk/openid-connect` are documented in this file. Th
 - `RelyingParty` facade with callback handling and ID token checks on refresh (section 12.2).
 - `RelyingPartyConfiguration` with builder and array schema, provider metadata validation (Discovery 1.0).
 - `SessionBinding` for logout support.
+- UserInfo (Core 1.0, section 5.3): JSON, signed and/or encrypted responses, "sub" binding to the ID token, Bearer
+  error handling; fetched automatically after login (configurable).
+- `Claims` with typed standard claims and safe merging of ID token and UserInfo claims.
+- Aggregated and distributed claims (section 5.6.2) of trusted claims providers via `ClaimSourceResolver`.
+- Third-party initiated login (section 4) with open redirect protection for `target_link_uri`.
+- WebFinger issuer discovery (Discovery 1.0, section 2).
