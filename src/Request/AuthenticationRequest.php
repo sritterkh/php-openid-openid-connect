@@ -1,0 +1,252 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Authwerk\OpenIdConnect\Request;
+
+use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationRequest;
+use Authwerk\OpenIdConnect\Claims\ClaimsRequest;
+use InvalidArgumentException;
+
+/**
+ * An OpenID Connect authentication request (Core 1.0, section 3.1.2.1). Immutable.
+ *
+ * "openid" is always requested; "nonce" is generated automatically.
+ */
+final class AuthenticationRequest
+{
+    /**
+     * @param list<string>|null     $scopes     null: the scopes of the configuration
+     * @param list<Prompt>          $prompt
+     * @param list<string>          $acrValues  requested (voluntary) authentication context classes
+     * @param list<string>          $uiLocales
+     * @param array<string, string> $parameters further parameters
+     */
+    public function __construct(
+        public readonly ?array $scopes = null,
+        public readonly array $prompt = [],
+        public readonly ?int $maxAge = null,
+        public readonly ?string $loginHint = null,
+        public readonly ?string $idTokenHint = null,
+        public readonly array $acrValues = [],
+        public readonly array $uiLocales = [],
+        public readonly ?ClaimsRequest $claims = null,
+        public readonly ?string $redirectUri = null,
+        public readonly array $parameters = [],
+    ) {
+        if (\in_array(Prompt::None, $prompt, true) && \count($prompt) > 1) {
+            throw new InvalidArgumentException('prompt=none cannot be combined with other prompt values.');
+        }
+        if ($maxAge !== null && $maxAge < 0) {
+            throw new InvalidArgumentException('max_age must not be negative.');
+        }
+    }
+
+    public function withScopes(string ...$scopes): self
+    {
+        return new self(
+            array_values(array_unique($scopes)),
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withPrompt(Prompt ...$prompt): self
+    {
+        return new self(
+            $this->scopes,
+            array_values(array_unique($prompt, \SORT_REGULAR)),
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    /**
+     * Requests the registration page (prompt=create).
+     */
+    public function forRegistration(): self
+    {
+        return $this->withPrompt(Prompt::Create);
+    }
+
+    public function withMaxAge(int $seconds): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $seconds,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withLoginHint(string $loginHint): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withIdTokenHint(string $idToken): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $idToken,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    /**
+     * Requests authentication context classes voluntarily; check {@see \Authwerk\OpenIdConnect\IdToken\IdToken::acr()}.
+     */
+    public function withAcrValues(string ...$acrValues): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            array_values($acrValues),
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    /**
+     * Requires one of the authentication context classes; the login fails if the provider does not achieve it.
+     */
+    public function withRequiredAcr(string ...$acrValues): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            ($this->claims ?? ClaimsRequest::create())->withRequiredAcr(...$acrValues),
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withUiLocales(string ...$locales): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            array_values($locales),
+            $this->claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withClaims(ClaimsRequest $claims): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $claims,
+            $this->redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withRedirectUri(string $redirectUri): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $redirectUri,
+            $this->parameters,
+        );
+    }
+
+    public function withParameter(string $name, string $value): self
+    {
+        return new self(
+            $this->scopes,
+            $this->prompt,
+            $this->maxAge,
+            $this->loginHint,
+            $this->idTokenHint,
+            $this->acrValues,
+            $this->uiLocales,
+            $this->claims,
+            $this->redirectUri,
+            [...$this->parameters, $name => $value],
+        );
+    }
+
+    /**
+     * Translates the request into OAuth authorization request parameters.
+     */
+    public function toAuthorizationRequest(): AuthorizationRequest
+    {
+        $parameters = array_filter([
+            'prompt' => $this->prompt === [] ? null : implode(' ', array_map(static fn(Prompt $prompt): string => $prompt->value, $this->prompt)),
+            'max_age' => $this->maxAge === null ? null : (string) $this->maxAge,
+            'login_hint' => $this->loginHint,
+            'id_token_hint' => $this->idTokenHint,
+            'acr_values' => $this->acrValues === [] ? null : implode(' ', $this->acrValues),
+            'ui_locales' => $this->uiLocales === [] ? null : implode(' ', $this->uiLocales),
+            'claims' => $this->claims === null || $this->claims->isEmpty() ? null : $this->claims->toJson(),
+        ], static fn(?string $value): bool => $value !== null);
+
+        return new AuthorizationRequest($this->scopes, $this->redirectUri, [...$this->parameters, ...$parameters]);
+    }
+}

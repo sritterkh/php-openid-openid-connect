@@ -1,0 +1,57 @@
+{
+    "name": "authwerk/openid-connect",
+    "description": "OpenID Connect relying party for PHP built on authwerk/oauth-client: discovery, complete ID token validation, UserInfo, claims and security profiles.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "openid",
+        "openid-connect",
+        "oidc",
+        "relying-party",
+        "id-token",
+        "sso",
+        "authentication"
+    ],
+    "authors": [
+        {
+            "name": "Authwerk contributors",
+            "homepage": "https://github.com/authwerk/authwerk/graphs/contributors"
+        }
+    ],
+    "homepage": "https://github.com/authwerk/authwerk",
+    "support": {
+        "issues": "https://github.com/authwerk/authwerk/issues",
+        "source": "https://github.com/authwerk/authwerk",
+        "security": "https://github.com/authwerk/authwerk/security/policy"
+    },
+    "require": {
+        "php": ">=8.4",
+        "ext-json": "*",
+        "authwerk/jose": "self.version",
+        "authwerk/oauth-client": "self.version",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "authwerk/jose-web-token": "self.version",
+        "authwerk/test-kit": "self.version",
+        "nyholm/psr7": "^1.8.2",
+        "phpunit/phpunit": "^12.5 || ^13.5"
+    },
+    "suggest": {
+        "authwerk/jose-web-token": "Default JOSE backend."
+    },
+    "minimum-stability": "stable",
+    "autoload": {
+        "psr-4": {
+            "Authwerk\\OpenIdConnect\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Authwerk\\OpenIdConnect\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

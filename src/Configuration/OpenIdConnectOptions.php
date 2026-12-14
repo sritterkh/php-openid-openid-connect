@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Authwerk\OpenIdConnect\Configuration;
+
+use Authwerk\Jose\Algorithm\SignatureAlgorithm;
+use InvalidArgumentException;
+
+/**
+ * OpenID Connect specific settings of a relying party.
+ */
+final class OpenIdConnectOptions
+{
+    /**
+     * @param list<string>             $trustedAudiences          audiences besides the client that ID tokens may contain
+     * @param bool                     $requireAuthTime           "auth_time" must be present in every ID token
+     * @param int|null                 $defaultMaxAge             "max_age" sent with every request unless set explicitly
+     * @param SignatureAlgorithm|null  $idTokenSigningAlgorithm   the registered "id_token_signed_response_alg", if any
+     * @param bool                     $offlineAccessRequiresConsent adds prompt=consent with offline_access (Core, section 11)
+     * @param bool                     $fetchUserInfo             fetch claims from the UserInfo endpoint after login
+     */
+    public function __construct(
+        public readonly array $trustedAudiences = [],
+        public readonly bool $requireAuthTime = false,
+        public readonly ?int $defaultMaxAge = null,
+        public readonly ?SignatureAlgorithm $idTokenSigningAlgorithm = null,
+        public readonly ?IdTokenDecryption $idTokenDecryption = null,
+        public readonly bool $offlineAccessRequiresConsent = true,
+        public readonly bool $fetchUserInfo = true,
+    ) {
+        if ($defaultMaxAge !== null && $defaultMaxAge < 0) {
+            throw new InvalidArgumentException('The default max_age must not be negative.');
+        }
+    }
+}
