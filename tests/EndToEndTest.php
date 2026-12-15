@@ -62,6 +62,7 @@ final class EndToEndTest extends TestCase
         self::assertTrue($result->claims()->emailVerified());
         self::assertSame(['iss' => 'https://op.test', 'sub' => 'alice', 'sid' => 'sid-alice'], $result->sessionBinding()->toArray());
         self::assertSame(ClientAuthenticationMethod::ClientSecretJwt, $rp->oauth->context->negotiated()->clientAuthenticationMethod, 'the strongest method for the secret is negotiated');
+        self::assertTrue($rp->oauth->context->negotiated()->pushedAuthorizationRequests, 'PAR is used because the provider offers it');
 
         $refreshed = $rp->refresh($result);
         self::assertNotSame($result->tokens->accessToken, $refreshed->tokens->accessToken);
@@ -92,6 +93,20 @@ final class EndToEndTest extends TestCase
 
         $report = new SecurityScorer()->assessClient($rp->oauth->context);
         self::assertSame('A', $report->grade(), implode("\n", array_map(static fn($f): string => $f->id, $report->issues())));
+    }
+
+    #[Test]
+    public function providersRequiringParAndProvidersWithoutParAreBothSupported(): void
+    {
+        $this->provider->registerClient('website', self::SECRET, [self::REDIRECT_URI])->requirePushedAuthorizationRequests();
+        $rp = $this->relyingParty(new AutomaticClientAuthentication(SecretReference::plain(self::SECRET)));
+        self::assertSame('alice', $this->login($rp)->subject());
+
+        $this->provider->requirePushedAuthorizationRequests(false)->withMetadata(['pushed_authorization_request_endpoint' => null]);
+        $this->test->cache->clear();
+        $withoutPar = $this->relyingParty(new AutomaticClientAuthentication(SecretReference::plain(self::SECRET)));
+        self::assertSame('alice', $this->login($withoutPar)->subject());
+        self::assertFalse($withoutPar->oauth->context->negotiated()->pushedAuthorizationRequests);
     }
 
     #[Test]
