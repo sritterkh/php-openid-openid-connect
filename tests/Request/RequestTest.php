@@ -132,4 +132,22 @@ final class RequestTest extends TestCase
         self::assertFalse(EapAcr::satisfies(null, ['phr']));
         self::assertTrue(EapAcr::satisfies('urn:mace:incommon:iap:silver', ['urn:mace:incommon:iap:silver']));
     }
+
+    #[Test]
+    public function stepUpChallengesOfResourceServersBecomeAuthenticationRequests(): void
+    {
+        $request = AuthenticationRequest::forStepUp(new \Authwerk\OAuth\Bearer\BearerError('insufficient_user_authentication', ['acr_values' => 'phr', 'max_age' => '60']))->toAuthorizationRequest();
+        self::assertSame('60', $request->parameters['max_age']);
+        self::assertStringContainsString('"acr":{"essential":true,"values":["phr"]}', $request->parameters['claims']);
+
+        self::assertSame([], AuthenticationRequest::forStepUp(new \Authwerk\OAuth\Bearer\BearerError('insufficient_user_authentication', []))->toAuthorizationRequest()->parameters);
+    }
+
+    #[Test]
+    public function authorizationDetailsCanBeRequestedDuringLogin(): void
+    {
+        $request = new AuthenticationRequest()->withAuthorizationDetails(\Authwerk\OAuth\AuthorizationDetails\AuthorizationDetails::of(['type' => 'payment_initiation']));
+
+        self::assertSame('[{"type":"payment_initiation"}]', $request->toAuthorizationRequest()->parameters['authorization_details']);
+    }
 }

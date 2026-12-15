@@ -8,6 +8,7 @@ All notable changes to `authwerk/openid-connect` are documented in this file. Th
 
 ### Added
 
+- `AuthenticationRequest::forStepUp()` (RFC 9470) and `withAuthorizationDetails()` (RFC 9396).
 - OpenID Connect extension for `authwerk/oauth-client`: "openid" scope, nonce, `max_age`, `prompt` (including
   `create`), claims parameter, offline access consent handling.
 - Complete ID token validation (Core 1.0, section 3.1.3.7): decryption, signature with key rotation, `typ`, `iss`,

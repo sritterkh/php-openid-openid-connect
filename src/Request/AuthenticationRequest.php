@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Authwerk\OpenIdConnect\Request;
 
+use Authwerk\OAuth\AuthorizationDetails\AuthorizationDetails;
+use Authwerk\OAuth\Bearer\BearerError;
 use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationRequest;
 use Authwerk\OpenIdConnect\Claims\ClaimsRequest;
 use InvalidArgumentException;
@@ -214,6 +216,36 @@ final class AuthenticationRequest
             $redirectUri,
             $this->parameters,
         );
+    }
+
+    /**
+     * The authentication a resource server asked for in an "insufficient_user_authentication" challenge (RFC 9470):
+     * its acr values are required, and its max_age is applied.
+     *
+     * ```php
+     * $challenge = BearerError::fromResponse($apiResponse);
+     * if ($challenge?->isInsufficientUserAuthentication()) {
+     *     $redirect = $rp->authorize(AuthenticationRequest::forStepUp($challenge));
+     * }
+     * ```
+     */
+    public static function forStepUp(BearerError $challenge): self
+    {
+        $request = new self();
+        if ($challenge->acrValues() !== []) {
+            $request = $request->withRequiredAcr(...$challenge->acrValues());
+        }
+        $maxAge = $challenge->maxAge();
+
+        return $maxAge !== null ? $request->withMaxAge($maxAge) : $request;
+    }
+
+    /**
+     * Requests fine-grained permissions (RFC 9396), e.g. for a payment confirmed during login.
+     */
+    public function withAuthorizationDetails(AuthorizationDetails $details): self
+    {
+        return $this->withParameter('authorization_details', $details->toJson());
     }
 
     public function withParameter(string $name, string $value): self
