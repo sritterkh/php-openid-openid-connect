@@ -27,7 +27,11 @@ negotiation and the security scorer apply. Your framework provides routing, sess
 | Initiating User Registration via OpenID Connect | `prompt=create` with provider support check |
 | EAP ACR Values | `phr`/`phrh`, required authentication strength |
 
-RP-initiated, front-channel and back-channel logout, session management and dynamic registration follow in milestone M5.
+| OpenID Connect RP-Initiated Logout 1.0 | End session redirect with `id_token_hint`, registered `post_logout_redirect_uris`, state check |
+| OpenID Connect Back-Channel Logout 1.0 | Complete logout token validation, `jti` replay protection, session matching |
+| OpenID Connect Front-Channel Logout 1.0 | `iss`/`sid` validation, response headers |
+| OpenID Connect Session Management 1.0 | `session_state`, RP iframe for `check_session_iframe` |
+| OpenID Connect Dynamic Client Registration 1.0 | Registration metadata derived from the configuration (with `sritterkh/oauth-client`'s RFC 7591 client) |
 
 ## Installation
 
@@ -154,6 +158,37 @@ $redirect = $rp->authorize($login->authenticationRequest());
 
 // Issuer discovery from user input
 $issuer = new WebFinger($environment)->discoverIssuer('alice@example.com');
+```
+
+## Logout
+
+```php
+// RP-initiated logout: end the local session first
+$redirect = $rp->logout()->start(new LogoutRequest(idTokenHint: $idToken, postLogoutRedirectUri: 'https://www.example.com/'));
+$_SESSION['logout_state'] = $redirect->state;        // check with $rp->logout()->verifyReturn($request, $state)
+header('Location: ' . $redirect->url);
+
+// Back-channel logout endpoint (POST)
+try {
+    $token = $rp->backChannelLogout()->handle($psr7ServerRequest);
+    // end every local session whose stored SessionBinding matches: $token->matches($binding)
+    http_response_code(200);
+} catch (InvalidLogoutTokenException) {
+    http_response_code(400);
+}
+
+// Front-channel logout endpoint (GET, rendered in an iframe by the provider)
+['sessionId' => $sid] = $rp->frontChannelLogout()->handle($psr7ServerRequest);
+```
+
+Store `$result->sessionBinding()->toArray()` with the local session at login to find it again.
+
+## Dynamic client registration
+
+```php
+$metadata = RegistrationMetadata::fromConfiguration($configuration, $rp->publicJwks(), ['client_name' => 'Website']);
+$registered = ClientRegistration::forIssuer('https://id.example.com', $environment)->register($metadata, $initialAccessToken);
+// $registered->clientId, $registered->clientSecret
 ```
 
 ## Security assessment and client keys

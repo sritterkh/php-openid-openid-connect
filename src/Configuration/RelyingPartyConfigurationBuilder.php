@@ -36,6 +36,9 @@ final class RelyingPartyConfigurationBuilder
     private bool $offlineAccessRequiresConsent = true;
     private bool $fetchUserInfo = true;
 
+    /** @var list<string> */
+    private array $postLogoutRedirectUris = [];
+
     public function __construct(string $name)
     {
         $this->client = ClientConfiguration::builder($name);
@@ -169,6 +172,16 @@ final class RelyingPartyConfigurationBuilder
         return $this;
     }
 
+    /**
+     * A registered "post_logout_redirect_uri" for RP-initiated logout.
+     */
+    public function postLogoutRedirectUri(string $uri): self
+    {
+        $this->postLogoutRedirectUris[] = $uri;
+
+        return $this;
+    }
+
     public function build(): RelyingPartyConfiguration
     {
         $extension = new OpenIdConnectExtension(new OpenIdConnectOptions(
@@ -179,6 +192,7 @@ final class RelyingPartyConfigurationBuilder
             $this->idTokenDecryption,
             $this->offlineAccessRequiresConsent,
             $this->fetchUserInfo,
+            $this->postLogoutRedirectUris,
         ));
 
         return RelyingPartyConfiguration::fromClientConfiguration(

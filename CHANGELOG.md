@@ -8,6 +8,8 @@ All notable changes to `sritterkh/openid-connect` are documented in this file. T
 
 ### Added
 
+- RP-initiated logout, back-channel logout (logout token validation with replay protection), front-channel
+  logout, session management (`session_state`, RP iframe), registration metadata, `post_logout_redirect_uris`.
 - `AuthenticationRequest::forStepUp()` (RFC 9470) and `withAuthorizationDetails()` (RFC 9396).
 - OpenID Connect extension for `sritterkh/oauth-client`: "openid" scope, nonce, `max_age`, `prompt` (including
   `create`), claims parameter, offline access consent handling.

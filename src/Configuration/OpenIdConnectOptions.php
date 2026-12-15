@@ -19,6 +19,7 @@ final class OpenIdConnectOptions
      * @param SignatureAlgorithm|null  $idTokenSigningAlgorithm   the registered "id_token_signed_response_alg", if any
      * @param bool                     $offlineAccessRequiresConsent adds prompt=consent with offline_access (Core, section 11)
      * @param bool                     $fetchUserInfo             fetch claims from the UserInfo endpoint after login
+     * @param list<string>             $postLogoutRedirectUris    registered "post_logout_redirect_uris" (RP-initiated logout)
      */
     public function __construct(
         public readonly array $trustedAudiences = [],
@@ -28,6 +29,7 @@ final class OpenIdConnectOptions
         public readonly ?IdTokenDecryption $idTokenDecryption = null,
         public readonly bool $offlineAccessRequiresConsent = true,
         public readonly bool $fetchUserInfo = true,
+        public readonly array $postLogoutRedirectUris = [],
     ) {
         if ($defaultMaxAge !== null && $defaultMaxAge < 0) {
             throw new InvalidArgumentException('The default max_age must not be negative.');

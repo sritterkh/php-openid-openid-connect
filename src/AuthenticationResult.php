@@ -21,6 +21,7 @@ final class AuthenticationResult
         public readonly TokenSet $tokens,
         public readonly ?AuthorizationTransaction $transaction = null,
         public readonly ?UserInfo $userInfo = null,
+        public readonly ?string $sessionState = null,
     ) {}
 
     /**

@@ -25,8 +25,12 @@ use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
 use Sritterkh\OpenIdConnect\IdToken\IdToken;
 use Sritterkh\OpenIdConnect\Login\InitiatedLogin;
 use Sritterkh\OpenIdConnect\Login\LoginInitiation;
+use Sritterkh\OpenIdConnect\Logout\BackChannelLogout;
+use Sritterkh\OpenIdConnect\Logout\FrontChannelLogout;
+use Sritterkh\OpenIdConnect\Logout\RpInitiatedLogout;
 use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
 use Sritterkh\OpenIdConnect\Security\OpenIdConnectSecurityCheck;
+use Sritterkh\OpenIdConnect\Session\SessionManagement;
 use Sritterkh\OpenIdConnect\UserInfo\UserInfo;
 use Sritterkh\OpenIdConnect\UserInfo\UserInfoClient;
 
@@ -105,6 +109,38 @@ final class RelyingParty
     public function assessSecurity(?SecurityScorer $scorer = null): SecurityReport
     {
         return ($scorer ?? new SecurityScorer())->withCheck(new OpenIdConnectSecurityCheck())->assessClient($this->oauth->context);
+    }
+
+    /**
+     * RP-initiated logout (OpenID Connect RP-Initiated Logout 1.0).
+     */
+    public function logout(): RpInitiatedLogout
+    {
+        return new RpInitiatedLogout($this->state);
+    }
+
+    /**
+     * Back-channel logout requests of the provider (OpenID Connect Back-Channel Logout 1.0).
+     */
+    public function backChannelLogout(): BackChannelLogout
+    {
+        return new BackChannelLogout($this->state);
+    }
+
+    /**
+     * Front-channel logout requests of the provider (OpenID Connect Front-Channel Logout 1.0).
+     */
+    public function frontChannelLogout(): FrontChannelLogout
+    {
+        return new FrontChannelLogout($this->state);
+    }
+
+    /**
+     * OpenID Connect Session Management 1.0.
+     */
+    public function sessionManagement(): SessionManagement
+    {
+        return new SessionManagement($this->state);
     }
 
     /**
@@ -207,7 +243,9 @@ final class RelyingParty
             $userInfo = $this->userInfo($result->tokens, $idToken);
         }
 
-        return new AuthenticationResult($idToken, $result->tokens, $result->transaction, $userInfo);
+        $sessionState = $result->responseParameters['session_state'] ?? null;
+
+        return new AuthenticationResult($idToken, $result->tokens, $result->transaction, $userInfo, \is_string($sessionState) && $sessionState !== '' ? $sessionState : null);
     }
 
     private function validated(string $raw): IdToken

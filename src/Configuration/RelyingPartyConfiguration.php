@@ -22,7 +22,7 @@ use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
  */
 final class RelyingPartyConfiguration
 {
-    private const OPTION_KEYS = ['trusted_audiences', 'require_auth_time', 'default_max_age', 'id_token_signing_algorithm', 'id_token_decryption', 'offline_access_requires_consent', 'fetch_userinfo'];
+    private const OPTION_KEYS = ['trusted_audiences', 'require_auth_time', 'default_max_age', 'id_token_signing_algorithm', 'id_token_decryption', 'offline_access_requires_consent', 'fetch_userinfo', 'post_logout_redirect_uris'];
 
     private function __construct(
         public readonly ClientConfiguration $client,
@@ -99,6 +99,10 @@ final class RelyingPartyConfiguration
         if (!\is_array($trusted) || !array_is_list($trusted) || array_filter($trusted, is_string(...)) !== $trusted) {
             throw ConfigurationException::invalid('"openid_connect.trusted_audiences" must be a list of strings.');
         }
+        $postLogout = $options['post_logout_redirect_uris'] ?? [];
+        if (!\is_array($postLogout) || !array_is_list($postLogout) || array_filter($postLogout, is_string(...)) !== $postLogout) {
+            throw ConfigurationException::invalid('"openid_connect.post_logout_redirect_uris" must be a list of URIs.');
+        }
         $maxAge = $options['default_max_age'] ?? null;
         if ($maxAge !== null && (!\is_int($maxAge) || $maxAge < 0)) {
             throw ConfigurationException::invalid('"openid_connect.default_max_age" must be a non-negative integer.');
@@ -115,6 +119,7 @@ final class RelyingPartyConfiguration
             isset($options['id_token_decryption']) ? self::decryption($options['id_token_decryption']) : null,
             self::flag($options, 'offline_access_requires_consent', true),
             self::flag($options, 'fetch_userinfo', true),
+            $postLogout,
         );
     }
 
