@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect;
+namespace Sritterkh\OpenIdConnect;
 
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
-use Authwerk\OAuth\Http\JsonResponse;
-use Authwerk\OAuth\Pipeline\TokenResponseValidator;
-use Authwerk\OpenIdConnect\Exception\InvalidIdTokenException;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
+use Sritterkh\OAuth\Http\JsonResponse;
+use Sritterkh\OAuth\Pipeline\TokenResponseValidator;
+use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
 
 /**
  * Validates the ID token of every token response. For the authorization code grant, an ID token is mandatory and

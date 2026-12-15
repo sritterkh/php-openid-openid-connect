@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\UserInfo;
+namespace Sritterkh\OpenIdConnect\UserInfo;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\Jose\Exception\JoseException;
-use Authwerk\Jose\Serialization\TokenFormat;
-use Authwerk\OAuth\Bearer\BearerError;
-use Authwerk\OAuth\Bearer\BearerTokenUsage;
-use Authwerk\OAuth\Exception\AuthwerkException;
-use Authwerk\OAuth\Exception\ProtocolErrorException;
-use Authwerk\OAuth\Exception\ProviderIncompatibleException;
-use Authwerk\OAuth\Exception\TransportException;
-use Authwerk\OAuth\Jwks\KeySetVerifier;
-use Authwerk\OAuth\Profile\Violation;
-use Authwerk\OAuth\Token\TokenSet;
-use Authwerk\OpenIdConnect\Claims\ClaimSourceProcessor;
-use Authwerk\OpenIdConnect\Claims\ClaimSourceResolver;
-use Authwerk\OpenIdConnect\Exception\InvalidUserInfoException;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\OpenIdConnectState;
 use JsonException;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Exception\JoseException;
+use Sritterkh\Jose\Serialization\TokenFormat;
+use Sritterkh\OAuth\Bearer\BearerError;
+use Sritterkh\OAuth\Bearer\BearerTokenUsage;
+use Sritterkh\OAuth\Exception\OAuthException;
+use Sritterkh\OAuth\Exception\ProtocolErrorException;
+use Sritterkh\OAuth\Exception\ProviderIncompatibleException;
+use Sritterkh\OAuth\Exception\TransportException;
+use Sritterkh\OAuth\Jwks\KeySetVerifier;
+use Sritterkh\OAuth\Profile\Violation;
+use Sritterkh\OAuth\Token\TokenSet;
+use Sritterkh\OpenIdConnect\Claims\ClaimSourceProcessor;
+use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
+use Sritterkh\OpenIdConnect\Exception\InvalidUserInfoException;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\OpenIdConnectState;
 
 /**
  * Fetches and validates UserInfo responses: JSON, signed or encrypted JWT (OpenID Connect Core 1.0, section 5.3).
@@ -37,7 +37,7 @@ final class UserInfoClient
     ) {}
 
     /**
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function fetch(TokenSet $tokens, IdToken $idToken): UserInfo
     {

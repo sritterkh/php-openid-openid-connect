@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Configuration;
+namespace Sritterkh\OpenIdConnect\Configuration;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
 use InvalidArgumentException;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
 
 /**
  * OpenID Connect specific settings of a relying party.

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Discovery;
+namespace Sritterkh\OpenIdConnect\Tests\Discovery;
 
-use Authwerk\OAuth\Metadata\AuthorizationServerMetadata;
-use Authwerk\OpenIdConnect\Discovery\ProviderMetadata;
-use Authwerk\OpenIdConnect\Tests\Fixtures\TestProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\OAuth\Metadata\AuthorizationServerMetadata;
+use Sritterkh\OpenIdConnect\Discovery\ProviderMetadata;
+use Sritterkh\OpenIdConnect\Tests\Fixtures\TestProvider;
 
 #[CoversClass(ProviderMetadata::class)]
 final class ProviderMetadataTest extends TestCase

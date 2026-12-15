@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Request;
+namespace Sritterkh\OpenIdConnect\Request;
 
-use Authwerk\OAuth\AuthorizationDetails\AuthorizationDetails;
-use Authwerk\OAuth\Bearer\BearerError;
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationRequest;
-use Authwerk\OpenIdConnect\Claims\ClaimsRequest;
 use InvalidArgumentException;
+use Sritterkh\OAuth\AuthorizationDetails\AuthorizationDetails;
+use Sritterkh\OAuth\Bearer\BearerError;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationRequest;
+use Sritterkh\OpenIdConnect\Claims\ClaimsRequest;
 
 /**
  * An OpenID Connect authentication request (Core 1.0, section 3.1.2.1). Immutable.
@@ -133,7 +133,7 @@ final class AuthenticationRequest
     }
 
     /**
-     * Requests authentication context classes voluntarily; check {@see \Authwerk\OpenIdConnect\IdToken\IdToken::acr()}.
+     * Requests authentication context classes voluntarily; check {@see \Sritterkh\OpenIdConnect\IdToken\IdToken::acr()}.
      */
     public function withAcrValues(string ...$acrValues): self
     {

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Claims;
+namespace Sritterkh\OpenIdConnect\Claims;
 
-use Authwerk\Jose\Exception\JoseException;
-use Authwerk\Jose\Serialization\CompactJws;
-use Authwerk\OAuth\Bearer\BearerTokenUsage;
-use Authwerk\OAuth\Exception\AuthwerkException;
-use Authwerk\OAuth\Http\Environment;
-use Authwerk\OAuth\Http\Transport;
-use Authwerk\OAuth\Http\UrlPolicy;
-use Authwerk\OAuth\Jwks\KeySetVerifier;
-use Authwerk\OAuth\Profile\EffectivePolicy;
 use Psr\Http\Message\ResponseInterface;
+use Sritterkh\Jose\Exception\JoseException;
+use Sritterkh\Jose\Serialization\CompactJws;
+use Sritterkh\OAuth\Bearer\BearerTokenUsage;
+use Sritterkh\OAuth\Exception\OAuthException;
+use Sritterkh\OAuth\Http\Environment;
+use Sritterkh\OAuth\Http\Transport;
+use Sritterkh\OAuth\Http\UrlPolicy;
+use Sritterkh\OAuth\Jwks\KeySetVerifier;
+use Sritterkh\OAuth\Profile\EffectivePolicy;
 
 /**
  * Resolves aggregated and distributed claims (OpenID Connect Core 1.0, section 5.6.2).
@@ -75,7 +75,7 @@ final class ClaimSourceProcessor
             }
 
             return $jwt === null ? [] : $this->verify($jwt);
-        } catch (AuthwerkException|JoseException $e) {
+        } catch (OAuthException|JoseException $e) {
             $this->environment->logger->warning('The claim source {source} could not be resolved: {reason}', ['source' => $name, 'reason' => $e->getMessage()]);
 
             return [];

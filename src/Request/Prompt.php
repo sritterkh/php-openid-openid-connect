@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Request;
+namespace Sritterkh\OpenIdConnect\Request;
 
 /**
  * Values of the "prompt" parameter (OpenID Connect Core 1.0, section 3.1.2.1; Initiating User Registration via

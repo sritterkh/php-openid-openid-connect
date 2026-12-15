@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Exception;
+namespace Sritterkh\OpenIdConnect\Exception;
 
-use Authwerk\OAuth\Exception\ErrorCode;
-use Authwerk\OAuth\Exception\SecurityValidationException;
+use Sritterkh\OAuth\Exception\ErrorCode;
+use Sritterkh\OAuth\Exception\SecurityValidationException;
 
 /**
  * The authentication does not meet what was requested: the required authentication context class ("acr") was not

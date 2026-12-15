@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Configuration;
+namespace Sritterkh\OpenIdConnect\Configuration;
 
-use Authwerk\Jose\Algorithm\ContentEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\KeyEncryptionAlgorithm;
-use Authwerk\OAuth\Credential\KeyReference;
 use InvalidArgumentException;
+use Sritterkh\Jose\Algorithm\ContentEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\KeyEncryptionAlgorithm;
+use Sritterkh\OAuth\Credential\KeyReference;
 
 /**
  * Keys and algorithms for encrypted ID tokens (and UserInfo responses). If configured, unencrypted tokens are rejected.

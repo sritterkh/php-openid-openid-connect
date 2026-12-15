@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Claims;
+namespace Sritterkh\OpenIdConnect\Claims;
 
 use InvalidArgumentException;
 use JsonException;

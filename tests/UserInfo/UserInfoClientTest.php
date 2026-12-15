@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\UserInfo;
+namespace Sritterkh\OpenIdConnect\Tests\UserInfo;
 
-use Authwerk\Jose\Algorithm\ContentEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\KeyEncryptionAlgorithm;
-use Authwerk\Jose\WebToken\WebTokenKeyGenerator;
-use Authwerk\OAuth\Credential\KeyReference;
-use Authwerk\OAuth\Exception\InvalidGrantException;
-use Authwerk\OAuth\Exception\OAuthErrorException;
-use Authwerk\OAuth\Exception\ProviderIncompatibleException;
-use Authwerk\OAuth\Exception\TransportException;
-use Authwerk\OAuth\Token\TokenSet;
-use Authwerk\OpenIdConnect\Configuration\IdTokenDecryption;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
-use Authwerk\OpenIdConnect\Exception\InvalidUserInfoException;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\RelyingParty;
-use Authwerk\OpenIdConnect\Tests\Fixtures\TestProvider;
-use Authwerk\OpenIdConnect\UserInfo\UserInfo;
-use Authwerk\OpenIdConnect\UserInfo\UserInfoClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\Jose\Algorithm\ContentEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\KeyEncryptionAlgorithm;
+use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
+use Sritterkh\OAuth\Credential\KeyReference;
+use Sritterkh\OAuth\Exception\InvalidGrantException;
+use Sritterkh\OAuth\Exception\OAuthErrorException;
+use Sritterkh\OAuth\Exception\ProviderIncompatibleException;
+use Sritterkh\OAuth\Exception\TransportException;
+use Sritterkh\OAuth\Token\TokenSet;
+use Sritterkh\OpenIdConnect\Configuration\IdTokenDecryption;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
+use Sritterkh\OpenIdConnect\Exception\InvalidUserInfoException;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\RelyingParty;
+use Sritterkh\OpenIdConnect\Tests\Fixtures\TestProvider;
+use Sritterkh\OpenIdConnect\UserInfo\UserInfo;
+use Sritterkh\OpenIdConnect\UserInfo\UserInfoClient;
 
 #[CoversClass(UserInfoClient::class)]
 #[CoversClass(UserInfo::class)]
@@ -221,7 +221,7 @@ final class UserInfoClientTest extends TestCase
         $this->provider->http->respond('GET', TestProvider::ISSUER . '/userinfo', 200, $this->provider->tokens->sign($claims), ['Content-Type' => 'application/jwt; charset=utf-8']);
     }
 
-    private function login(RelyingParty $rp): \Authwerk\OpenIdConnect\AuthenticationResult
+    private function login(RelyingParty $rp): \Sritterkh\OpenIdConnect\AuthenticationResult
     {
         $transaction = $rp->authorize()->transaction;
         $this->provider->tokenEndpointReturns((string) $transaction->string('oidc_nonce'));

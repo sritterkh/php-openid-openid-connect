@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\IdToken;
+namespace Sritterkh\OpenIdConnect\IdToken;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\Jose\Exception\JoseException;
-use Authwerk\Jose\JoseProvider;
-use Authwerk\Jose\Jws\VerifiedJws;
-use Authwerk\Jose\Serialization\Base64Url;
-use Authwerk\Jose\Serialization\CompactJws;
-use Authwerk\Jose\Serialization\TokenFormat;
-use Authwerk\OAuth\Jwks\KeySetProvider;
-use Authwerk\OAuth\Jwks\KeySetVerifier;
-use Authwerk\OpenIdConnect\Exception\AuthenticationRequirementException;
-use Authwerk\OpenIdConnect\Exception\InvalidIdTokenException;
-use Authwerk\OpenIdConnect\Request\EapAcr;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Exception\JoseException;
+use Sritterkh\Jose\JoseProvider;
+use Sritterkh\Jose\Jws\VerifiedJws;
+use Sritterkh\Jose\Serialization\Base64Url;
+use Sritterkh\Jose\Serialization\CompactJws;
+use Sritterkh\Jose\Serialization\TokenFormat;
+use Sritterkh\OAuth\Jwks\KeySetProvider;
+use Sritterkh\OAuth\Jwks\KeySetVerifier;
+use Sritterkh\OpenIdConnect\Exception\AuthenticationRequirementException;
+use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
+use Sritterkh\OpenIdConnect\Request\EapAcr;
 
 /**
  * Validates ID tokens as specified in OpenID Connect Core 1.0, section 3.1.3.7 (and 3.1.3.8 for "at_hash").

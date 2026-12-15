@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Discovery;
+namespace Sritterkh\OpenIdConnect\Discovery;
 
-use Authwerk\OAuth\Exception\AuthwerkException;
-use Authwerk\OAuth\Exception\InvalidResponseException;
-use Authwerk\OAuth\Http\Environment;
-use Authwerk\OAuth\Http\Transport;
-use Authwerk\OAuth\Http\UrlPolicy;
 use InvalidArgumentException;
+use Sritterkh\OAuth\Exception\InvalidResponseException;
+use Sritterkh\OAuth\Exception\OAuthException;
+use Sritterkh\OAuth\Http\Environment;
+use Sritterkh\OAuth\Http\Transport;
+use Sritterkh\OAuth\Http\UrlPolicy;
 
 /**
  * Issuer discovery via WebFinger (OpenID Connect Discovery 1.0, section 2), e.g. from an e-mail address entered by
@@ -49,7 +49,7 @@ final class WebFinger
     }
 
     /**
-     * @throws AuthwerkException
+     * @throws OAuthException
      * @throws InvalidArgumentException
      */
     public function discoverIssuer(string $input): string

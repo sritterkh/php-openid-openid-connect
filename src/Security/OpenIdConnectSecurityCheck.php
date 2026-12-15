@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Security;
+namespace Sritterkh\OpenIdConnect\Security;
 
-use Authwerk\OAuth\Security\AssessmentSubject;
-use Authwerk\OAuth\Security\Finding;
-use Authwerk\OAuth\Security\SecurityCheck;
-use Authwerk\OAuth\Security\SecurityRanking;
-use Authwerk\OAuth\Security\SecurityRating;
-use Authwerk\OpenIdConnect\Discovery\ProviderMetadata;
-use Authwerk\OpenIdConnect\OpenIdConnectExtension;
+use Sritterkh\OAuth\Security\AssessmentSubject;
+use Sritterkh\OAuth\Security\Finding;
+use Sritterkh\OAuth\Security\SecurityCheck;
+use Sritterkh\OAuth\Security\SecurityRanking;
+use Sritterkh\OAuth\Security\SecurityRating;
+use Sritterkh\OpenIdConnect\Discovery\ProviderMetadata;
+use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
 
 /**
- * OpenID Connect specific findings for the {@see \Authwerk\OAuth\Security\SecurityScorer}.
+ * OpenID Connect specific findings for the {@see \Sritterkh\OAuth\Security\SecurityScorer}.
  */
 final class OpenIdConnectSecurityCheck implements SecurityCheck
 {

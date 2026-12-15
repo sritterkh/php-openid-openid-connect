@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect;
+namespace Sritterkh\OpenIdConnect;
 
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
-use Authwerk\OAuth\Token\TokenSet;
-use Authwerk\OpenIdConnect\Claims\Claims;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\Session\SessionBinding;
-use Authwerk\OpenIdConnect\UserInfo\UserInfo;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
+use Sritterkh\OAuth\Token\TokenSet;
+use Sritterkh\OpenIdConnect\Claims\Claims;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\Session\SessionBinding;
+use Sritterkh\OpenIdConnect\UserInfo\UserInfo;
 
 /**
  * The outcome of a successful authentication.

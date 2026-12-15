@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests;
+namespace Sritterkh\OpenIdConnect\Tests;
 
-use Authwerk\Jose\Jwk\JwkSet;
-use Authwerk\OAuth\ClientAuth\AutomaticClientAuthentication;
-use Authwerk\OAuth\ClientAuth\ClientAuthenticationMethod;
-use Authwerk\OAuth\Credential\KeyReference;
-use Authwerk\OAuth\Credential\SecretReference;
-use Authwerk\OAuth\Exception\AccessDeniedException;
-use Authwerk\OAuth\Exception\InvalidGrantException;
-use Authwerk\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
-use Authwerk\OAuth\Profile\Profiles;
-use Authwerk\OAuth\Security\SecurityScorer;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
-use Authwerk\OpenIdConnect\Exception\AuthenticationRequirementException;
-use Authwerk\OpenIdConnect\RelyingParty;
-use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
-use Authwerk\OpenIdConnect\Request\EapAcr;
-use Authwerk\TestKit\Provider\FakeOpenIdProvider;
-use Authwerk\TestKit\TestEnvironment;
 use Nyholm\Psr7\ServerRequest;
 use OpenSSLAsymmetricKey;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\Jose\Jwk\JwkSet;
+use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\ClientAuth\ClientAuthenticationMethod;
+use Sritterkh\OAuth\Credential\KeyReference;
+use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Exception\AccessDeniedException;
+use Sritterkh\OAuth\Exception\InvalidGrantException;
+use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
+use Sritterkh\OAuth\Profile\Profiles;
+use Sritterkh\OAuth\Security\SecurityScorer;
+use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
+use Sritterkh\OAuthTestKit\TestEnvironment;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
+use Sritterkh\OpenIdConnect\Exception\AuthenticationRequirementException;
+use Sritterkh\OpenIdConnect\RelyingParty;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
+use Sritterkh\OpenIdConnect\Request\EapAcr;
 
 /**
  * Complete flows against the in-process provider of the test kit, including discovery over HTTP.
@@ -146,7 +146,7 @@ final class EndToEndTest extends TestCase
         $callback = self::request($this->provider->authorize($redirect->url));
         $rp->handleCallback($callback, new ArrayTransactionStore($this->session));
 
-        $this->expectException(\Authwerk\OAuth\Exception\TransactionException::class);
+        $this->expectException(\Sritterkh\OAuth\Exception\TransactionException::class);
 
         $rp->handleCallback($callback, new ArrayTransactionStore($this->session));
     }
@@ -160,13 +160,13 @@ final class EndToEndTest extends TestCase
             ->redirectUri(self::REDIRECT_URI)
             ->scopes('profile', 'email');
         if ($oauth21) {
-            $builder->profile(Profiles::oauth21())->setting(\Authwerk\OAuth\Profile\Setting::TokenSigningAlgorithms, ['ES256', 'PS256', 'EdDSA']);
+            $builder->profile(Profiles::oauth21())->setting(\Sritterkh\OAuth\Profile\Setting::TokenSigningAlgorithms, ['ES256', 'PS256', 'EdDSA']);
         }
 
         return RelyingParty::create($builder->build(), $this->test->environment);
     }
 
-    private function login(RelyingParty $rp, AuthenticationRequest $request = new AuthenticationRequest()): \Authwerk\OpenIdConnect\AuthenticationResult
+    private function login(RelyingParty $rp, AuthenticationRequest $request = new AuthenticationRequest()): \Sritterkh\OpenIdConnect\AuthenticationResult
     {
         $redirect = $rp->authorize($request);
         new ArrayTransactionStore($this->session)->save($redirect->transaction);

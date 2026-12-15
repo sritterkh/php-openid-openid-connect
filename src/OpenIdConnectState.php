@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect;
+namespace Sritterkh\OpenIdConnect;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\Jose\Jwk\Jwk;
-use Authwerk\Jose\Jwk\JwkSet;
-use Authwerk\Jose\Serialization\Base64Url;
-use Authwerk\OAuth\Client\ClientContext;
-use Authwerk\OAuth\ClientAuth\AutomaticClientAuthentication;
-use Authwerk\OAuth\ClientAuth\ClientSecretBasic;
-use Authwerk\OAuth\ClientAuth\ClientSecretJwt;
-use Authwerk\OAuth\ClientAuth\ClientSecretPost;
-use Authwerk\OAuth\Jwks\KeySetProvider;
-use Authwerk\OAuth\Jwks\RemoteKeySetProvider;
-use Authwerk\OAuth\Jwks\StaticKeySetProvider;
-use Authwerk\OpenIdConnect\Configuration\OpenIdConnectOptions;
-use Authwerk\OpenIdConnect\Discovery\ProviderMetadata;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\IdToken\IdTokenExpectations;
-use Authwerk\OpenIdConnect\IdToken\IdTokenValidator;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Jwk\Jwk;
+use Sritterkh\Jose\Jwk\JwkSet;
+use Sritterkh\Jose\Serialization\Base64Url;
+use Sritterkh\OAuth\Client\ClientContext;
+use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\ClientAuth\ClientSecretBasic;
+use Sritterkh\OAuth\ClientAuth\ClientSecretJwt;
+use Sritterkh\OAuth\ClientAuth\ClientSecretPost;
+use Sritterkh\OAuth\Jwks\KeySetProvider;
+use Sritterkh\OAuth\Jwks\RemoteKeySetProvider;
+use Sritterkh\OAuth\Jwks\StaticKeySetProvider;
+use Sritterkh\OpenIdConnect\Configuration\OpenIdConnectOptions;
+use Sritterkh\OpenIdConnect\Discovery\ProviderMetadata;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\IdToken\IdTokenExpectations;
+use Sritterkh\OpenIdConnect\IdToken\IdTokenValidator;
 
 /**
  * Per-client OpenID Connect state: provider metadata, provider keys, validation expectations and the ID tokens

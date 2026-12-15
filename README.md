@@ -1,22 +1,22 @@
-# authwerk/openid-connect
+# sritterkh/openid-connect
 
 **A complete, secure-by-default OpenID Connect relying party for PHP — framework-agnostic and profile-driven.**
 
-[![CI](https://github.com/authwerk/authwerk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/authwerk/authwerk/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/authwerk/authwerk/graph/badge.svg?flag=openid-connect)](https://codecov.io/gh/authwerk/authwerk?flags[0]=openid-connect)
-[![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](https://github.com/authwerk/authwerk/blob/main/phpstan.neon.dist)
-[![Packagist Version](https://img.shields.io/packagist/v/authwerk/openid-connect.svg)](https://packagist.org/packages/authwerk/openid-connect)
-[![Downloads](https://img.shields.io/packagist/dt/authwerk/openid-connect.svg)](https://packagist.org/packages/authwerk/openid-connect)
-[![PHP](https://img.shields.io/packagist/dependency-v/authwerk/openid-connect/php.svg)](https://packagist.org/packages/authwerk/openid-connect)
-[![License](https://img.shields.io/packagist/l/authwerk/openid-connect.svg)](LICENSE)
+[![CI](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/sritterkh/php-oauth-oidc/graph/badge.svg?flag=openid-connect)](https://codecov.io/gh/sritterkh/php-oauth-oidc?flags[0]=openid-connect)
+[![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](https://github.com/sritterkh/php-oauth-oidc/blob/main/phpstan.neon.dist)
+[![Packagist Version](https://img.shields.io/packagist/v/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect)
+[![Downloads](https://img.shields.io/packagist/dt/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect)
+[![PHP](https://img.shields.io/packagist/dependency-v/sritterkh/openid-connect/php.svg)](https://packagist.org/packages/sritterkh/openid-connect)
+[![License](https://img.shields.io/packagist/l/sritterkh/openid-connect.svg)](LICENSE)
 
-Part of [Authwerk](https://github.com/authwerk/authwerk). Builds on
-[`authwerk/oauth-client`](https://github.com/authwerk/oauth-client): all OAuth features, security profiles,
+Part of [php-oauth-oidc](https://github.com/sritterkh/php-oauth-oidc). Builds on
+[`sritterkh/oauth-client`](https://github.com/sritterkh/php-oauth-client): all OAuth features, security profiles,
 negotiation and the security scorer apply. Your framework provides routing, sessions and user management.
 
 > [!NOTE]
-> This is a read-only split of the Authwerk monorepository. Please open issues and pull requests
-> [there](https://github.com/authwerk/authwerk).
+> This is a read-only split of the php-oauth-oidc monorepository. Please open issues and pull requests
+> [there](https://github.com/sritterkh/php-oauth-oidc).
 
 ## Features
 
@@ -32,17 +32,17 @@ RP-initiated, front-channel and back-channel logout, session management and dyna
 ## Installation
 
 ```bash
-composer require authwerk/openid-connect authwerk/jose-web-token
+composer require sritterkh/openid-connect sritterkh/jose-web-token
 ```
 
 ## Quick start
 
 ```php
-use Authwerk\OAuth\ClientAuth\AutomaticClientAuthentication;
-use Authwerk\OAuth\Credential\SecretReference;
-use Authwerk\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
-use Authwerk\OpenIdConnect\RelyingParty;
+use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
+use Sritterkh\OpenIdConnect\RelyingParty;
 
 $configuration = RelyingPartyConfiguration::builder('website')
     ->issuer('https://id.example.com/realms/main')
@@ -52,7 +52,7 @@ $configuration = RelyingPartyConfiguration::builder('website')
     ->scopes('profile', 'email')
     ->build();
 
-$rp = RelyingParty::create($configuration, $environment); // Environment: see authwerk/oauth-client
+$rp = RelyingParty::create($configuration, $environment); // Environment: see sritterkh/oauth-client
 
 // Login route
 $redirect = $rp->authorize();
@@ -74,7 +74,7 @@ $result = $rp->refresh($result);
 ## Authentication requests
 
 ```php
-use Authwerk\OpenIdConnect\Request\{AuthenticationRequest, EapAcr, Prompt};
+use Sritterkh\OpenIdConnect\Request\{AuthenticationRequest, EapAcr, Prompt};
 
 $rp->authorize(new AuthenticationRequest()
     ->withPrompt(Prompt::Login)
@@ -106,7 +106,7 @@ Failures raise `InvalidIdTokenException`; unmet acr or max_age requirements rais
 
 ## Configuration from arrays
 
-The schema of [`authwerk/oauth-client`](https://github.com/authwerk/oauth-client#configuration-from-arrays) plus
+The schema of [`sritterkh/oauth-client`](https://github.com/sritterkh/php-oauth-client#configuration-from-arrays) plus
 `openid_connect`; `discovery` defaults to `openid` and `openid` is added to the scopes.
 
 ```php
@@ -121,7 +121,7 @@ $configuration = RelyingPartyConfiguration::fromArray('website', [
         'require_auth_time' => false,
         'default_max_age' => null,
         'id_token_signing_algorithm' => 'PS256',          // the registered algorithm, optional
-        'id_token_decryption' => ['key' => 'file:///etc/authwerk/enc.pem'], // optional
+        'id_token_decryption' => ['key' => 'file:///etc/oauth/enc.pem'], // optional
         'offline_access_requires_consent' => true,
         'fetch_userinfo' => true,
     ],
@@ -169,7 +169,7 @@ $rp->publicJwks();                 // public client keys for registration or the
 
 ## Testing your integration
 
-[`authwerk/test-kit`](https://github.com/authwerk/test-kit) contains an in-process OpenID Provider for end-to-end tests
+[`sritterkh/oauth-test-kit`](https://github.com/sritterkh/php-oauth-test-kit) contains an in-process OpenID Provider for end-to-end tests
 of complete login flows without network access.
 
 ## License

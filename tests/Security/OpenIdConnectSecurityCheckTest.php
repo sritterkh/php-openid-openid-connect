@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Security;
+namespace Sritterkh\OpenIdConnect\Tests\Security;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\OAuth\Client\ClientConfiguration;
-use Authwerk\OAuth\Credential\KeyReference;
-use Authwerk\OAuth\Security\AssessmentSubject;
-use Authwerk\OAuth\Security\Finding;
-use Authwerk\OAuth\Security\SecurityRating;
-use Authwerk\OpenIdConnect\Configuration\IdTokenDecryption;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
-use Authwerk\OpenIdConnect\Security\OpenIdConnectSecurityCheck;
-use Authwerk\OpenIdConnect\Tests\Fixtures\TestProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\OAuth\Client\ClientConfiguration;
+use Sritterkh\OAuth\Credential\KeyReference;
+use Sritterkh\OAuth\Security\AssessmentSubject;
+use Sritterkh\OAuth\Security\Finding;
+use Sritterkh\OAuth\Security\SecurityRating;
+use Sritterkh\OpenIdConnect\Configuration\IdTokenDecryption;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
+use Sritterkh\OpenIdConnect\Security\OpenIdConnectSecurityCheck;
+use Sritterkh\OpenIdConnect\Tests\Fixtures\TestProvider;
 
 #[CoversClass(OpenIdConnectSecurityCheck::class)]
 final class OpenIdConnectSecurityCheckTest extends TestCase

@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Configuration;
+namespace Sritterkh\OpenIdConnect\Tests\Configuration;
 
-use Authwerk\Jose\Algorithm\ContentEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\KeyEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\OAuth\Client\ClientConfiguration;
-use Authwerk\OAuth\Credential\KeyReference;
-use Authwerk\OAuth\Exception\ConfigurationException;
-use Authwerk\OAuth\Exception\ProfileViolationException;
-use Authwerk\OAuth\Metadata\DiscoveryMode;
-use Authwerk\OAuth\Profile\Profiles;
-use Authwerk\OAuth\Profile\Setting;
-use Authwerk\OpenIdConnect\Configuration\IdTokenDecryption;
-use Authwerk\OpenIdConnect\Configuration\OpenIdConnectOptions;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
-use Authwerk\OpenIdConnect\OpenIdConnectExtension;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\Jose\Algorithm\ContentEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\KeyEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\OAuth\Client\ClientConfiguration;
+use Sritterkh\OAuth\Credential\KeyReference;
+use Sritterkh\OAuth\Exception\ConfigurationException;
+use Sritterkh\OAuth\Exception\ProfileViolationException;
+use Sritterkh\OAuth\Metadata\DiscoveryMode;
+use Sritterkh\OAuth\Profile\Profiles;
+use Sritterkh\OAuth\Profile\Setting;
+use Sritterkh\OpenIdConnect\Configuration\IdTokenDecryption;
+use Sritterkh\OpenIdConnect\Configuration\OpenIdConnectOptions;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
+use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
 
 #[CoversClass(RelyingPartyConfiguration::class)]
 #[CoversClass(RelyingPartyConfigurationBuilder::class)]

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Configuration;
+namespace Sritterkh\OpenIdConnect\Configuration;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\OAuth\Client\ClientConfiguration;
-use Authwerk\OAuth\Client\ClientConfigurationBuilder;
-use Authwerk\OAuth\ClientAuth\ClientAuthentication;
-use Authwerk\OAuth\Extension\Extension;
-use Authwerk\OAuth\Metadata\AuthorizationServerMetadata;
-use Authwerk\OAuth\Metadata\DiscoveryMode;
-use Authwerk\OAuth\Profile\SecurityProfile;
-use Authwerk\OAuth\Profile\Setting;
-use Authwerk\OpenIdConnect\OpenIdConnectExtension;
 use BackedEnum;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\OAuth\Client\ClientConfiguration;
+use Sritterkh\OAuth\Client\ClientConfigurationBuilder;
+use Sritterkh\OAuth\ClientAuth\ClientAuthentication;
+use Sritterkh\OAuth\Extension\Extension;
+use Sritterkh\OAuth\Metadata\AuthorizationServerMetadata;
+use Sritterkh\OAuth\Metadata\DiscoveryMode;
+use Sritterkh\OAuth\Profile\SecurityProfile;
+use Sritterkh\OAuth\Profile\Setting;
+use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
 
 /**
  * Fluent builder for {@see RelyingPartyConfiguration}. Offers all OAuth client options plus OpenID Connect ones.

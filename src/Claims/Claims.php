@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Claims;
+namespace Sritterkh\OpenIdConnect\Claims;
 
 /**
  * End-user claims with typed accessors for the standard claims (OpenID Connect Core 1.0, section 5.1).

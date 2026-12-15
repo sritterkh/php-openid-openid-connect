@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Fixtures;
+namespace Sritterkh\OpenIdConnect\Tests\Fixtures;
 
-use Authwerk\OAuth\ClientAuth\ClientSecretBasic;
-use Authwerk\OAuth\Credential\SecretReference;
-use Authwerk\OAuth\Metadata\AuthorizationServerMetadata;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
-use Authwerk\OpenIdConnect\RelyingParty;
-use Authwerk\TestKit\Http\RoutingHttpClient;
-use Authwerk\TestKit\TestEnvironment;
-use Authwerk\TestKit\Token\TokenFactory;
 use Closure;
+use Sritterkh\OAuth\ClientAuth\ClientSecretBasic;
+use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Metadata\AuthorizationServerMetadata;
+use Sritterkh\OAuthTestKit\Http\RoutingHttpClient;
+use Sritterkh\OAuthTestKit\TestEnvironment;
+use Sritterkh\OAuthTestKit\Token\TokenFactory;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
+use Sritterkh\OpenIdConnect\RelyingParty;
 
 /**
  * A provider described by static metadata, with JWKS served by a routing HTTP client.

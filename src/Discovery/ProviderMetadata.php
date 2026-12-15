@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Discovery;
+namespace Sritterkh\OpenIdConnect\Discovery;
 
-use Authwerk\OAuth\Metadata\AuthorizationServerMetadata;
+use Sritterkh\OAuth\Metadata\AuthorizationServerMetadata;
 
 /**
  * OpenID Provider metadata (OpenID Connect Discovery 1.0, section 3) on top of the OAuth metadata.

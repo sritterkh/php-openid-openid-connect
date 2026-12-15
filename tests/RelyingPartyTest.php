@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests;
+namespace Sritterkh\OpenIdConnect\Tests;
 
-use Authwerk\OAuth\Exception\ProviderIncompatibleException;
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
-use Authwerk\OAuth\Grant\AuthorizationCode\InMemoryTransactionStore;
-use Authwerk\OpenIdConnect\AuthenticationRequestContributor;
-use Authwerk\OpenIdConnect\AuthenticationResult;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
-use Authwerk\OpenIdConnect\Exception\AuthenticationRequirementException;
-use Authwerk\OpenIdConnect\Exception\InvalidIdTokenException;
-use Authwerk\OpenIdConnect\IdTokenResponseValidator;
-use Authwerk\OpenIdConnect\OpenIdConnectExtension;
-use Authwerk\OpenIdConnect\OpenIdConnectState;
-use Authwerk\OpenIdConnect\RelyingParty;
-use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
-use Authwerk\OpenIdConnect\Request\EapAcr;
-use Authwerk\OpenIdConnect\Session\SessionBinding;
-use Authwerk\OpenIdConnect\Tests\Fixtures\TestProvider;
-use Authwerk\TestKit\Token\TokenFactory;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\OAuth\Exception\ProviderIncompatibleException;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
+use Sritterkh\OAuth\Grant\AuthorizationCode\InMemoryTransactionStore;
+use Sritterkh\OAuthTestKit\Token\TokenFactory;
+use Sritterkh\OpenIdConnect\AuthenticationRequestContributor;
+use Sritterkh\OpenIdConnect\AuthenticationResult;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfigurationBuilder;
+use Sritterkh\OpenIdConnect\Exception\AuthenticationRequirementException;
+use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
+use Sritterkh\OpenIdConnect\IdTokenResponseValidator;
+use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
+use Sritterkh\OpenIdConnect\OpenIdConnectState;
+use Sritterkh\OpenIdConnect\RelyingParty;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
+use Sritterkh\OpenIdConnect\Request\EapAcr;
+use Sritterkh\OpenIdConnect\Session\SessionBinding;
+use Sritterkh\OpenIdConnect\Tests\Fixtures\TestProvider;
 
 #[CoversClass(RelyingParty::class)]
 #[CoversClass(AuthenticationResult::class)]
@@ -59,7 +59,7 @@ final class RelyingPartyTest extends TestCase
     public function offlineAccessAddsConsentAndDefaultsApply(): void
     {
         $configuration = TestProvider::configuration(customize: static fn(RelyingPartyConfigurationBuilder $b) => $b->defaultMaxAge(600));
-        $redirect = $this->provider->relyingParty($configuration)->authorize(new AuthenticationRequest()->withScopes('offline_access')->withPrompt(\Authwerk\OpenIdConnect\Request\Prompt::Login));
+        $redirect = $this->provider->relyingParty($configuration)->authorize(new AuthenticationRequest()->withScopes('offline_access')->withPrompt(\Sritterkh\OpenIdConnect\Request\Prompt::Login));
 
         $query = self::query($redirect->url);
         self::assertSame('openid offline_access', $query['scope']);
@@ -217,7 +217,7 @@ final class RelyingPartyTest extends TestCase
     #[Test]
     public function aRegisteredAlgorithmRestrictsAcceptedTokens(): void
     {
-        $configuration = TestProvider::configuration(customize: static fn(RelyingPartyConfigurationBuilder $b) => $b->idTokenSigningAlgorithm(\Authwerk\Jose\Algorithm\SignatureAlgorithm::PS256));
+        $configuration = TestProvider::configuration(customize: static fn(RelyingPartyConfigurationBuilder $b) => $b->idTokenSigningAlgorithm(\Sritterkh\Jose\Algorithm\SignatureAlgorithm::PS256));
         $rp = $this->provider->relyingParty($configuration);
         $transaction = $rp->authorize()->transaction;
         $this->provider->tokenEndpointReturns((string) $transaction->string(AuthenticationRequestContributor::NONCE));

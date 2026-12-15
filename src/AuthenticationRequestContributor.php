@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect;
+namespace Sritterkh\OpenIdConnect;
 
-use Authwerk\Jose\Serialization\Base64Url;
-use Authwerk\OAuth\Exception\ProviderIncompatibleException;
-use Authwerk\OAuth\Pipeline\AuthorizationRequestBuilder;
-use Authwerk\OAuth\Pipeline\AuthorizationRequestContributor;
-use Authwerk\OAuth\Profile\Violation;
-use Authwerk\OpenIdConnect\Claims\ClaimsRequest;
+use Sritterkh\Jose\Serialization\Base64Url;
+use Sritterkh\OAuth\Exception\ProviderIncompatibleException;
+use Sritterkh\OAuth\Pipeline\AuthorizationRequestBuilder;
+use Sritterkh\OAuth\Pipeline\AuthorizationRequestContributor;
+use Sritterkh\OAuth\Profile\Violation;
+use Sritterkh\OpenIdConnect\Claims\ClaimsRequest;
 
 /**
  * Makes an authorization request an OpenID Connect authentication request (Core 1.0, section 3.1.2.1).

@@ -2,33 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect;
+namespace Sritterkh\OpenIdConnect;
 
-use Authwerk\OAuth\Client\OAuthClient;
-use Authwerk\OAuth\ClientAuth\AutomaticClientAuthentication;
-use Authwerk\OAuth\ClientAuth\PrivateKeyJwt;
-use Authwerk\OAuth\Exception\AuthwerkException;
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationCodeResult;
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationRedirect;
-use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
-use Authwerk\OAuth\Grant\AuthorizationCode\TransactionStore;
-use Authwerk\OAuth\Http\Environment;
-use Authwerk\OAuth\Metadata\MetadataResolver;
-use Authwerk\OAuth\Security\SecurityReport;
-use Authwerk\OAuth\Security\SecurityScorer;
-use Authwerk\OAuth\Token\TokenSet;
-use Authwerk\OpenIdConnect\Claims\ClaimSourceResolver;
-use Authwerk\OpenIdConnect\Configuration\RelyingPartyConfiguration;
-use Authwerk\OpenIdConnect\Discovery\ProviderMetadata;
-use Authwerk\OpenIdConnect\Exception\InvalidIdTokenException;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\Login\InitiatedLogin;
-use Authwerk\OpenIdConnect\Login\LoginInitiation;
-use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
-use Authwerk\OpenIdConnect\Security\OpenIdConnectSecurityCheck;
-use Authwerk\OpenIdConnect\UserInfo\UserInfo;
-use Authwerk\OpenIdConnect\UserInfo\UserInfoClient;
 use Psr\Http\Message\ServerRequestInterface;
+use Sritterkh\OAuth\Client\OAuthClient;
+use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\ClientAuth\PrivateKeyJwt;
+use Sritterkh\OAuth\Exception\OAuthException;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationCodeResult;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationRedirect;
+use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
+use Sritterkh\OAuth\Grant\AuthorizationCode\TransactionStore;
+use Sritterkh\OAuth\Http\Environment;
+use Sritterkh\OAuth\Metadata\MetadataResolver;
+use Sritterkh\OAuth\Security\SecurityReport;
+use Sritterkh\OAuth\Security\SecurityScorer;
+use Sritterkh\OAuth\Token\TokenSet;
+use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
+use Sritterkh\OpenIdConnect\Discovery\ProviderMetadata;
+use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\Login\InitiatedLogin;
+use Sritterkh\OpenIdConnect\Login\LoginInitiation;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
+use Sritterkh\OpenIdConnect\Security\OpenIdConnectSecurityCheck;
+use Sritterkh\OpenIdConnect\UserInfo\UserInfo;
+use Sritterkh\OpenIdConnect\UserInfo\UserInfoClient;
 
 /**
  * Entry point to one OpenID Connect relying party.
@@ -62,7 +62,7 @@ final class RelyingParty
     }
 
     /**
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function providerMetadata(): ProviderMetadata
     {
@@ -72,7 +72,7 @@ final class RelyingParty
     /**
      * Starts an authentication. Store the transaction of the result until the callback arrives.
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function authorize(AuthenticationRequest $request = new AuthenticationRequest()): AuthorizationRedirect
     {
@@ -82,7 +82,7 @@ final class RelyingParty
     /**
      * Completes the authentication in the callback route.
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function handleCallback(ServerRequestInterface $request, TransactionStore $store): AuthenticationResult
     {
@@ -92,7 +92,7 @@ final class RelyingParty
     /**
      * @param ServerRequestInterface|array<string, string> $response
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function completeWithTransaction(ServerRequestInterface|array $response, AuthorizationTransaction $transaction): AuthenticationResult
     {
@@ -113,7 +113,7 @@ final class RelyingParty
      *
      * @return array{keys: list<array<string, mixed>>}
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function publicJwks(): array
     {
@@ -138,7 +138,7 @@ final class RelyingParty
     /**
      * Fetches the UserInfo claims of the authenticated user.
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function userInfo(TokenSet $tokens, IdToken $idToken): UserInfo
     {
@@ -151,7 +151,7 @@ final class RelyingParty
      *
      * @param list<string>|null $allowedTargetPrefixes allowed prefixes of "target_link_uri"; default: the origins of the redirect URIs
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function initiateLogin(ServerRequestInterface $request, ?array $allowedTargetPrefixes = null): InitiatedLogin
     {
@@ -166,7 +166,7 @@ final class RelyingParty
     /**
      * Refreshes the tokens. A new ID token must belong to the same authentication (OpenID Connect Core 1.0, 12.2).
      *
-     * @throws AuthwerkException
+     * @throws OAuthException
      */
     public function refresh(AuthenticationResult $previous): AuthenticationResult
     {

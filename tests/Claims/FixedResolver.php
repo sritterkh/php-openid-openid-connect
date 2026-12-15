@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Claims;
+namespace Sritterkh\OpenIdConnect\Tests\Claims;
 
-use Authwerk\OAuth\Jwks\KeySetProvider;
-use Authwerk\OpenIdConnect\Claims\ClaimSourceResolver;
+use Sritterkh\OAuth\Jwks\KeySetProvider;
+use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
 
 final class FixedResolver implements ClaimSourceResolver
 {

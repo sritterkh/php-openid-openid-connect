@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\IdToken;
+namespace Sritterkh\OpenIdConnect\IdToken;
 
-use Authwerk\Jose\Algorithm\ContentEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\KeyEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\Jose\Jwk\JwkSet;
 use DateTimeImmutable;
+use Sritterkh\Jose\Algorithm\ContentEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\KeyEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Jwk\JwkSet;
 
 /**
  * What an ID token must satisfy.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Request;
+namespace Sritterkh\OpenIdConnect\Request;
 
 /**
  * Authentication context class references of the "OpenID Connect Extended Authentication Profile (EAP) ACR Values"

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect;
+namespace Sritterkh\OpenIdConnect;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\OAuth\Client\ClientConfiguration;
-use Authwerk\OAuth\Client\ClientContext;
-use Authwerk\OAuth\Extension\Extension;
-use Authwerk\OAuth\Metadata\AuthorizationServerMetadata;
-use Authwerk\OpenIdConnect\Configuration\OpenIdConnectOptions;
-use Authwerk\OpenIdConnect\Discovery\ProviderMetadata;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\OAuth\Client\ClientConfiguration;
+use Sritterkh\OAuth\Client\ClientContext;
+use Sritterkh\OAuth\Extension\Extension;
+use Sritterkh\OAuth\Metadata\AuthorizationServerMetadata;
+use Sritterkh\OpenIdConnect\Configuration\OpenIdConnectOptions;
+use Sritterkh\OpenIdConnect\Discovery\ProviderMetadata;
 use WeakMap;
 
 /**

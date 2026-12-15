@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Login;
+namespace Sritterkh\OpenIdConnect\Login;
 
-use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
 
 /**
  * A login initiated by the provider or a third party (OpenID Connect Core 1.0, section 4).

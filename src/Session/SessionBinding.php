@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Session;
+namespace Sritterkh\OpenIdConnect\Session;
 
-use Authwerk\OpenIdConnect\IdToken\IdToken;
 use InvalidArgumentException;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
 
 /**
  * Links a local session to the provider session, so front-channel and back-channel logout can find it.

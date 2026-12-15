@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Login;
+namespace Sritterkh\OpenIdConnect\Tests\Login;
 
-use Authwerk\OAuth\Exception\InvalidResponseException;
-use Authwerk\OAuth\Exception\IssuerMismatchException;
-use Authwerk\OpenIdConnect\Login\InitiatedLogin;
-use Authwerk\OpenIdConnect\Login\LoginInitiation;
-use Authwerk\OpenIdConnect\Tests\Fixtures\TestProvider;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\OAuth\Exception\InvalidResponseException;
+use Sritterkh\OAuth\Exception\IssuerMismatchException;
+use Sritterkh\OpenIdConnect\Login\InitiatedLogin;
+use Sritterkh\OpenIdConnect\Login\LoginInitiation;
+use Sritterkh\OpenIdConnect\Tests\Fixtures\TestProvider;
 
 #[CoversClass(LoginInitiation::class)]
 #[CoversClass(InitiatedLogin::class)]

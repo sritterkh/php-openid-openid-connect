@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Configuration;
+namespace Sritterkh\OpenIdConnect\Configuration;
 
-use Authwerk\Jose\Algorithm\ContentEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\KeyEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\OAuth\Client\ClientConfiguration;
-use Authwerk\OAuth\Credential\KeyReference;
-use Authwerk\OAuth\Credential\SecretReference;
-use Authwerk\OAuth\Exception\ConfigurationException;
-use Authwerk\OAuth\Exception\ProfileViolationException;
-use Authwerk\OAuth\Extension\ExtensionRegistry;
-use Authwerk\OAuth\Profile\ProfileRegistry;
-use Authwerk\OpenIdConnect\OpenIdConnectExtension;
+use Sritterkh\Jose\Algorithm\ContentEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\KeyEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\OAuth\Client\ClientConfiguration;
+use Sritterkh\OAuth\Credential\KeyReference;
+use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Exception\ConfigurationException;
+use Sritterkh\OAuth\Exception\ProfileViolationException;
+use Sritterkh\OAuth\Extension\ExtensionRegistry;
+use Sritterkh\OAuth\Profile\ProfileRegistry;
+use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
 
 /**
  * The configuration of an OpenID Connect relying party: an OAuth client configuration with the OpenID Connect

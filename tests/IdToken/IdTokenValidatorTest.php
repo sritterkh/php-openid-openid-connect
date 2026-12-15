@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\IdToken;
+namespace Sritterkh\OpenIdConnect\Tests\IdToken;
 
-use Authwerk\Jose\Algorithm\ContentEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\KeyEncryptionAlgorithm;
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\Jose\Jwk\Jwk;
-use Authwerk\Jose\Jwk\JwkSet;
-use Authwerk\Jose\Serialization\Base64Url;
-use Authwerk\Jose\WebToken\WebTokenJoseProvider;
-use Authwerk\Jose\WebToken\WebTokenKeyGenerator;
-use Authwerk\OAuth\Jwks\StaticKeySetProvider;
-use Authwerk\OpenIdConnect\Exception\AuthenticationRequirementException;
-use Authwerk\OpenIdConnect\Exception\InvalidIdTokenException;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\IdToken\IdTokenExpectations;
-use Authwerk\OpenIdConnect\IdToken\IdTokenValidator;
-use Authwerk\OpenIdConnect\Request\EapAcr;
-use Authwerk\TestKit\Token\TokenFactory;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\Jose\Algorithm\ContentEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\KeyEncryptionAlgorithm;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Jwk\Jwk;
+use Sritterkh\Jose\Jwk\JwkSet;
+use Sritterkh\Jose\Serialization\Base64Url;
+use Sritterkh\Jose\WebToken\WebTokenJoseProvider;
+use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
+use Sritterkh\OAuth\Jwks\StaticKeySetProvider;
+use Sritterkh\OAuthTestKit\Token\TokenFactory;
+use Sritterkh\OpenIdConnect\Exception\AuthenticationRequirementException;
+use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\IdToken\IdTokenExpectations;
+use Sritterkh\OpenIdConnect\IdToken\IdTokenValidator;
+use Sritterkh\OpenIdConnect\Request\EapAcr;
 
 #[CoversClass(IdTokenValidator::class)]
 #[CoversClass(IdTokenExpectations::class)]

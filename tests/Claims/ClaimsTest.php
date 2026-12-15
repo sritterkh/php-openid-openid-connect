@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Claims;
+namespace Sritterkh\OpenIdConnect\Tests\Claims;
 
-use Authwerk\Jose\Algorithm\SignatureAlgorithm;
-use Authwerk\Jose\Jwk\JwkSet;
-use Authwerk\OAuth\Jwks\StaticKeySetProvider;
-use Authwerk\OAuth\Profile\EffectivePolicy;
-use Authwerk\OpenIdConnect\Claims\Claims;
-use Authwerk\OpenIdConnect\Claims\ClaimSourceProcessor;
-use Authwerk\TestKit\Http\RoutingHttpClient;
-use Authwerk\TestKit\TestEnvironment;
-use Authwerk\TestKit\Token\TokenFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
+use Sritterkh\Jose\Jwk\JwkSet;
+use Sritterkh\OAuth\Jwks\StaticKeySetProvider;
+use Sritterkh\OAuth\Profile\EffectivePolicy;
+use Sritterkh\OAuthTestKit\Http\RoutingHttpClient;
+use Sritterkh\OAuthTestKit\TestEnvironment;
+use Sritterkh\OAuthTestKit\Token\TokenFactory;
+use Sritterkh\OpenIdConnect\Claims\Claims;
+use Sritterkh\OpenIdConnect\Claims\ClaimSourceProcessor;
 
 #[CoversClass(Claims::class)]
 #[CoversClass(ClaimSourceProcessor::class)]

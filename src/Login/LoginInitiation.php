@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Login;
+namespace Sritterkh\OpenIdConnect\Login;
 
-use Authwerk\OAuth\Exception\InvalidResponseException;
-use Authwerk\OAuth\Exception\IssuerMismatchException;
-use Authwerk\OAuth\Http\UrlPolicy;
 use Psr\Http\Message\ServerRequestInterface;
+use Sritterkh\OAuth\Exception\InvalidResponseException;
+use Sritterkh\OAuth\Exception\IssuerMismatchException;
+use Sritterkh\OAuth\Http\UrlPolicy;
 
 /**
  * Validates requests to the "initiate_login_uri" (OpenID Connect Core 1.0, section 4).

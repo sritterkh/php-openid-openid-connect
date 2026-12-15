@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Discovery;
+namespace Sritterkh\OpenIdConnect\Tests\Discovery;
 
-use Authwerk\OAuth\Exception\InvalidResponseException;
-use Authwerk\OpenIdConnect\Discovery\WebFinger;
-use Authwerk\TestKit\Http\RoutingHttpClient;
-use Authwerk\TestKit\TestEnvironment;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\OAuth\Exception\InvalidResponseException;
+use Sritterkh\OAuthTestKit\Http\RoutingHttpClient;
+use Sritterkh\OAuthTestKit\TestEnvironment;
+use Sritterkh\OpenIdConnect\Discovery\WebFinger;
 
 #[CoversClass(WebFinger::class)]
 final class WebFingerTest extends TestCase

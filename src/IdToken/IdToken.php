@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\IdToken;
+namespace Sritterkh\OpenIdConnect\IdToken;
 
 use DateTimeImmutable;
 

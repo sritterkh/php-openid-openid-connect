@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Tests\Request;
+namespace Sritterkh\OpenIdConnect\Tests\Request;
 
-use Authwerk\OpenIdConnect\Claims\ClaimsRequest;
-use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
-use Authwerk\OpenIdConnect\Request\EapAcr;
-use Authwerk\OpenIdConnect\Request\Prompt;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Sritterkh\OpenIdConnect\Claims\ClaimsRequest;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
+use Sritterkh\OpenIdConnect\Request\EapAcr;
+use Sritterkh\OpenIdConnect\Request\Prompt;
 
 #[CoversClass(AuthenticationRequest::class)]
 #[CoversClass(ClaimsRequest::class)]
@@ -136,17 +136,17 @@ final class RequestTest extends TestCase
     #[Test]
     public function stepUpChallengesOfResourceServersBecomeAuthenticationRequests(): void
     {
-        $request = AuthenticationRequest::forStepUp(new \Authwerk\OAuth\Bearer\BearerError('insufficient_user_authentication', ['acr_values' => 'phr', 'max_age' => '60']))->toAuthorizationRequest();
+        $request = AuthenticationRequest::forStepUp(new \Sritterkh\OAuth\Bearer\BearerError('insufficient_user_authentication', ['acr_values' => 'phr', 'max_age' => '60']))->toAuthorizationRequest();
         self::assertSame('60', $request->parameters['max_age']);
         self::assertStringContainsString('"acr":{"essential":true,"values":["phr"]}', $request->parameters['claims']);
 
-        self::assertSame([], AuthenticationRequest::forStepUp(new \Authwerk\OAuth\Bearer\BearerError('insufficient_user_authentication', []))->toAuthorizationRequest()->parameters);
+        self::assertSame([], AuthenticationRequest::forStepUp(new \Sritterkh\OAuth\Bearer\BearerError('insufficient_user_authentication', []))->toAuthorizationRequest()->parameters);
     }
 
     #[Test]
     public function authorizationDetailsCanBeRequestedDuringLogin(): void
     {
-        $request = new AuthenticationRequest()->withAuthorizationDetails(\Authwerk\OAuth\AuthorizationDetails\AuthorizationDetails::of(['type' => 'payment_initiation']));
+        $request = new AuthenticationRequest()->withAuthorizationDetails(\Sritterkh\OAuth\AuthorizationDetails\AuthorizationDetails::of(['type' => 'payment_initiation']));
 
         self::assertSame('[{"type":"payment_initiation"}]', $request->toAuthorizationRequest()->parameters['authorization_details']);
     }

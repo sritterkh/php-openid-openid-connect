@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\UserInfo;
+namespace Sritterkh\OpenIdConnect\UserInfo;
 
-use Authwerk\OpenIdConnect\Claims\Claims;
+use Sritterkh\OpenIdConnect\Claims\Claims;
 
 /**
  * A validated UserInfo response (OpenID Connect Core 1.0, section 5.3).

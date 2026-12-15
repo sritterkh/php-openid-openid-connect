@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Authwerk\OpenIdConnect\Claims;
+namespace Sritterkh\OpenIdConnect\Claims;
 
-use Authwerk\OAuth\Jwks\KeySetProvider;
+use Sritterkh\OAuth\Jwks\KeySetProvider;
 
 /**
  * Decides which external claims providers are trusted for aggregated and distributed claims (Core 1.0, 5.6.2).
