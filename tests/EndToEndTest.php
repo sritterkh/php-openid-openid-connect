@@ -250,6 +250,36 @@ final class EndToEndTest extends TestCase
         self::assertSame(401, $otherClient->sendRequest(new \Sritterkh\OAuth\Bearer\BearerTokenUsage()->authorize($request, $result->tokens))->getStatusCode());
     }
 
+    /**
+     * FAPI 2.0 Security Profile with everything a high-security client combines: private_key_jwt, PAR with a
+     * signed request object, DPoP-bound tokens and only PS256/ES256/EdDSA.
+     */
+    #[Test]
+    public function aFapi2ClientLogsIn(): void
+    {
+        $key = new \Sritterkh\Jose\WebToken\WebTokenKeyGenerator()->generateSigningKey(\Sritterkh\Jose\Algorithm\SignatureAlgorithm::ES256, 'fapi');
+        $this->provider->registerClient('website', null, [self::REDIRECT_URI], new JwkSet($key)->toPublic())->requirePushedAuthorizationRequests();
+        $configuration = RelyingPartyConfiguration::builder('website')
+            ->issuer($this->provider->issuer)
+            ->clientId('website')
+            ->clientAuthentication(new \Sritterkh\OAuth\ClientAuth\PrivateKeyJwt(KeyReference::inline((string) json_encode($key->toArray()))))
+            ->redirectUri(self::REDIRECT_URI)
+            ->scopes('profile')
+            ->profile(Profiles::fapi2Security())
+            ->enable(Dpop::create(), Jar::byValue())
+            ->build();
+        $rp = RelyingParty::create($configuration, $this->test->environment);
+
+        $result = $this->login($rp);
+
+        self::assertSame('alice', $result->subject());
+        self::assertTrue($result->tokens->isDpop());
+        self::assertSame('ES256', $this->provider->requestObjects[0]['header']['alg'] ?? null);
+        self::assertArrayHasKey('dpop_jkt', $this->provider->requestObjects[0]['claims']);
+        $report = $rp->assessSecurity();
+        self::assertSame('A', $report->grade(), implode("\n", array_map(static fn($f): string => $f->id, $report->issues())));
+    }
+
     private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false, ?Jar $jar = null, ?\Sritterkh\OAuth\Extension\Extension $extension = null): RelyingParty
     {
         $builder = RelyingPartyConfiguration::builder('website')
