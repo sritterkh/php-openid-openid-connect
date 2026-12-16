@@ -197,6 +197,7 @@ final class IdTokenValidatorTest extends TestCase
         $token = Base64Url::encode('{"alg":"none"}') . '.' . Base64Url::encode((string) json_encode(TokenFactory::idTokenClaims(self::ISSUER, self::CLIENT, $this->now))) . '.';
 
         $this->expectException(InvalidIdTokenException::class);
+        $this->expectExceptionMessage('unsigned ID tokens are never accepted');
 
         $this->validate($token, $this->expect());
     }

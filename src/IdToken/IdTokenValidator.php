@@ -22,6 +22,8 @@ use Sritterkh\OpenIdConnect\Request\EapAcr;
  *
  * In addition, the "typ" header must be absent or "JWT", so other JWTs of the same issuer (logout tokens, access
  * tokens, DPoP proofs) cannot be passed off as ID tokens (RFC 8725, section 3.11).
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class IdTokenValidator
 {
@@ -122,6 +124,10 @@ final class IdTokenValidator
     private function verifySignature(string $jws, IdTokenExpectations $expected): VerifiedJws
     {
         try {
+            if (self::isUnsecured($jws)) {
+                // Core 1.0, section 3.1.3.7 would allow "none" only if registered; this library never accepts it.
+                throw InvalidIdTokenException::because('it is unsigned ("alg": "none"); unsigned ID tokens are never accepted');
+            }
             $algorithm = SignatureAlgorithm::fromHeader(CompactJws::fromString($jws)->header);
             if ($algorithm->isSymmetric()) {
                 if ($expected->symmetricKeys === null) {
@@ -206,5 +212,12 @@ final class IdTokenValidator
         if (!\is_string($atHash) || !hash_equals($expectedHash, $atHash)) {
             throw InvalidIdTokenException::because('"at_hash" does not match the access token');
         }
+    }
+
+    private static function isUnsecured(string $jws): bool
+    {
+        $header = json_decode(Base64Url::decode(explode('.', $jws, 2)[0]), true);
+
+        return \is_array($header) && \is_string($header['alg'] ?? null) && strtolower($header['alg']) === 'none';
     }
 }

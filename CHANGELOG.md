@@ -6,6 +6,10 @@ All notable changes to `sritterkh/openid-connect` are documented in this file. T
 
 ## [Unreleased]
 
+### Changed
+
+- Unsigned ID tokens (`"alg": "none"`) are reported as such instead of as a malformed signature.
+
 ### Added
 
 - RP-initiated logout, back-channel logout (logout token validation with replay protection), front-channel
