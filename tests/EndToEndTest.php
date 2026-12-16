@@ -14,6 +14,7 @@ use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
 use Sritterkh\OAuth\ClientAuth\ClientAuthenticationMethod;
 use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Dpop\Dpop;
 use Sritterkh\OAuth\Exception\AccessDeniedException;
 use Sritterkh\OAuth\Exception\InvalidGrantException;
 use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
@@ -187,7 +188,36 @@ final class EndToEndTest extends TestCase
         $this->relyingParty($authentication)->authorize();
     }
 
-    private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false, ?Jar $jar = null): RelyingParty
+    /**
+     * RFC 9449 against the provider: code bound with dpop_jkt (via PAR), DPoP-bound tokens, UserInfo with the DPoP
+     * scheme, refresh with the same key and the nonce handshake at token and UserInfo endpoint.
+     */
+    #[Test]
+    public function tokensAreBoundWithDpop(): void
+    {
+        $this->provider->registerClient('website', self::SECRET, [self::REDIRECT_URI])->requireDpopNonce('nonce-1');
+        $rp = $this->relyingParty(new AutomaticClientAuthentication(SecretReference::plain(self::SECRET)), extension: Dpop::create());
+
+        $result = $this->login($rp);
+
+        self::assertTrue($result->tokens->isDpop());
+        self::assertNotNull($result->tokens->proofKey);
+        self::assertSame('Alice', $result->userInfo?->claims['name'] ?? null, 'UserInfo was fetched with the DPoP-bound token');
+        $userInfoProof = array_values(array_filter($this->provider->dpopProofs, static fn(array $claims): bool => ($claims['htm'] ?? null) === 'GET'));
+        self::assertSame('nonce-1', end($userInfoProof)['nonce'] ?? null);
+
+        $refreshed = $rp->refresh($result);
+        self::assertTrue($refreshed->tokens->isDpop());
+        self::assertSame($result->tokens->proofKey->thumbprint(), $refreshed->tokens->proofKey?->thumbprint());
+
+        // A stolen token without its key is useless.
+        $stolen = new \Sritterkh\OAuth\Token\TokenSet($refreshed->tokens->accessToken, 'Bearer');
+        $request = $this->test->environment->requestFactory->createRequest('GET', $this->provider->issuer . '/userinfo');
+        self::assertSame(401, $rp->oauth->resources()->send($request, $stolen)->getStatusCode());
+        self::assertSame(200, $rp->oauth->resources()->send($request, $refreshed->tokens)->getStatusCode());
+    }
+
+    private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false, ?Jar $jar = null, ?\Sritterkh\OAuth\Extension\Extension $extension = null): RelyingParty
     {
         $builder = RelyingPartyConfiguration::builder('website')
             ->issuer($this->provider->issuer)
@@ -197,6 +227,9 @@ final class EndToEndTest extends TestCase
             ->scopes('profile', 'email');
         if ($jar !== null) {
             $builder->enable($jar);
+        }
+        if ($extension !== null) {
+            $builder->enable($extension);
         }
         if ($oauth21) {
             $builder->profile(Profiles::oauth21())->setting(\Sritterkh\OAuth\Profile\Setting::TokenSigningAlgorithms, ['ES256', 'PS256', 'EdDSA']);

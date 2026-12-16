@@ -245,7 +245,7 @@ final class RelyingParty
 
         $idToken = $this->validated($raw);
         $userInfo = null;
-        if ($this->state->options->fetchUserInfo && $this->providerMetadata()->userInfoEndpoint() !== null && $result->tokens->isBearer()) {
+        if ($this->state->options->fetchUserInfo && $this->providerMetadata()->userInfoEndpoint() !== null && ($result->tokens->isBearer() || $result->tokens->isDpop())) {
             $userInfo = $this->userInfo($result->tokens, $idToken);
         }
 

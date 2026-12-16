@@ -8,6 +8,8 @@ All notable changes to `sritterkh/openid-connect` are documented in this file. T
 
 ### Added
 
+- DPoP-bound tokens: UserInfo is requested with the DPoP scheme and proof, ID tokens are validated after DPoP token
+  responses.
 - Request objects (JAR) for relying parties: `request_object_signing_alg` in registration metadata, the request object
   key in `publicJwks()`; `claims` and `max_age` are typed members of the request object.
 - RP-initiated logout, back-channel logout (logout token validation with replay protection), front-channel

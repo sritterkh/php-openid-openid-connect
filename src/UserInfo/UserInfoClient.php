@@ -9,13 +9,13 @@ use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
 use Sritterkh\Jose\Exception\JoseException;
 use Sritterkh\Jose\Serialization\TokenFormat;
 use Sritterkh\OAuth\Bearer\BearerError;
-use Sritterkh\OAuth\Bearer\BearerTokenUsage;
 use Sritterkh\OAuth\Exception\OAuthException;
 use Sritterkh\OAuth\Exception\ProtocolErrorException;
 use Sritterkh\OAuth\Exception\ProviderIncompatibleException;
 use Sritterkh\OAuth\Exception\TransportException;
 use Sritterkh\OAuth\Jwks\KeySetVerifier;
 use Sritterkh\OAuth\Profile\Violation;
+use Sritterkh\OAuth\Resource\ResourceClient;
 use Sritterkh\OAuth\Token\TokenSet;
 use Sritterkh\OpenIdConnect\Claims\ClaimSourceProcessor;
 use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
@@ -48,8 +48,8 @@ final class UserInfoClient
         $endpoint = $provider->userInfoEndpoint() ?? throw new ProviderIncompatibleException($provider->issuer(), [new Violation('openid-connect', 'The provider has no UserInfo endpoint.')]);
 
         $request = $context->environment->requestFactory->createRequest('GET', $endpoint)->withHeader('Accept', 'application/json, application/jwt');
-        $request = new BearerTokenUsage()->authorize($request, $tokens);
-        $response = $context->transport->send($request, 'UserInfo endpoint');
+        // Bearer or DPoP-bound access token (RFC 9449, section 7), including the DPoP nonce handshake.
+        $response = new ResourceClient($context)->send($request, $tokens);
 
         $status = $response->getStatusCode();
         if ($status === 401 || $status === 403) {
