@@ -13,11 +13,14 @@ use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
 use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
 use Sritterkh\OAuth\ClientAuth\ClientSecretPost;
 use Sritterkh\OAuth\ClientAuth\NoClientAuthentication;
+use Sritterkh\OAuth\ClientAuth\TlsClientAuthentication;
 use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Dpop\Dpop;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
 use Sritterkh\OAuth\Jar\Jar;
+use Sritterkh\OAuth\Mtls\Mtls;
 use Sritterkh\OAuth\Registration\ClientRegistration;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
 use Sritterkh\OAuthTestKit\TestEnvironment;
@@ -114,6 +117,23 @@ final class RegistrationTest extends TestCase
         $rp = RelyingParty::create($fixed, new TestEnvironment(new FakeOpenIdProvider())->environment);
         self::assertSame(['jar'], array_map(static fn(array $jwk): mixed => $jwk['kid'] ?? null, $rp->publicJwks()['keys']));
         self::assertArrayNotHasKey('d', $rp->publicJwks()['keys'][0] ?? []);
+    }
+
+    #[Test]
+    public function senderConstrainedTokensAreRequested(): void
+    {
+        $configuration = RelyingPartyConfiguration::builder('website')->issuer('https://op.test')->clientId('c')
+            ->clientAuthentication(new TlsClientAuthentication())->redirectUri(self::REDIRECT_URI)
+            ->enable(Mtls::withClient(new FakeOpenIdProvider()), Dpop::create())->build();
+
+        $metadata = RegistrationMetadata::fromConfiguration($configuration);
+
+        self::assertSame('tls_client_auth', $metadata['token_endpoint_auth_method']);
+        self::assertTrue($metadata['tls_client_certificate_bound_access_tokens']);
+        self::assertTrue($metadata['dpop_bound_access_tokens']);
+        $optional = RelyingPartyConfiguration::builder('website')->issuer('https://op.test')->clientId('c')
+            ->clientAuthentication(new NoClientAuthentication())->redirectUri(self::REDIRECT_URI)->enable(Dpop::optional())->build();
+        self::assertArrayNotHasKey('dpop_bound_access_tokens', RegistrationMetadata::fromConfiguration($optional));
     }
 
     #[Test]

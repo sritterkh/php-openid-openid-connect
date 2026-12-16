@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Sritterkh\Jose\Jwk\JwkSet;
 use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
 use Sritterkh\OAuth\ClientAuth\ClientAuthenticationMethod;
+use Sritterkh\OAuth\ClientAuth\TlsClientAuthentication;
 use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Credential\SecretReference;
 use Sritterkh\OAuth\Dpop\Dpop;
@@ -20,6 +21,7 @@ use Sritterkh\OAuth\Exception\InvalidGrantException;
 use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
 use Sritterkh\OAuth\Jar\CacheRequestObjectPublisher;
 use Sritterkh\OAuth\Jar\Jar;
+use Sritterkh\OAuth\Mtls\Mtls;
 use Sritterkh\OAuth\Profile\Profiles;
 use Sritterkh\OAuth\Security\SecurityScorer;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
@@ -215,6 +217,37 @@ final class EndToEndTest extends TestCase
         $request = $this->test->environment->requestFactory->createRequest('GET', $this->provider->issuer . '/userinfo');
         self::assertSame(401, $rp->oauth->resources()->send($request, $stolen)->getStatusCode());
         self::assertSame(200, $rp->oauth->resources()->send($request, $refreshed->tokens)->getStatusCode());
+    }
+
+    /**
+     * RFC 8705 against the provider: certificate authentication at the mTLS aliases (PAR and token endpoint) and
+     * certificate-bound access tokens at the UserInfo endpoint.
+     */
+    #[Test]
+    public function mutualTlsAuthenticatesAndBindsTokens(): void
+    {
+        $this->provider->registerClient('website', null, [self::REDIRECT_URI])->registerClientCertificate('website', 'certificate-thumbprint');
+        $builder = RelyingPartyConfiguration::builder('website')
+            ->issuer($this->provider->issuer)
+            ->clientId('website')
+            ->clientAuthentication(new TlsClientAuthentication())
+            ->redirectUri(self::REDIRECT_URI)
+            ->scopes('profile')
+            ->enable(Mtls::withClient($this->provider->withClientCertificate('certificate-thumbprint')));
+        $rp = RelyingParty::create($builder->build(), $this->test->environment);
+
+        $result = $this->login($rp);
+
+        self::assertSame('Alice', $result->userInfo?->claims['name'] ?? null);
+        self::assertSame($this->provider->issuer . '/mtls/userinfo', $rp->providerMetadata()->userInfoEndpoint());
+        $paths = array_map(static fn($request): string => $request->getUri()->getPath(), $this->provider->requests);
+        self::assertContains('/mtls/par', $paths);
+        self::assertContains('/mtls/token', $paths);
+
+        // Without the certificate, the token is useless.
+        $request = $this->test->environment->requestFactory->createRequest('GET', $this->provider->issuer . '/mtls/userinfo');
+        $otherClient = $this->provider->withClientCertificate('another-certificate');
+        self::assertSame(401, $otherClient->sendRequest(new \Sritterkh\OAuth\Bearer\BearerTokenUsage()->authorize($request, $result->tokens))->getStatusCode());
     }
 
     private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false, ?Jar $jar = null, ?\Sritterkh\OAuth\Extension\Extension $extension = null): RelyingParty
