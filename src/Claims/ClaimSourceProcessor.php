@@ -20,6 +20,8 @@ use Sritterkh\OAuth\Profile\EffectivePolicy;
  *
  * Unresolvable sources (untrusted provider, invalid signature, unreachable endpoint) are skipped and logged, so a
  * misbehaving claims provider never breaks the login; their claims are simply absent.
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class ClaimSourceProcessor
 {

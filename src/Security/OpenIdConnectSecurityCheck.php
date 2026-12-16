@@ -14,6 +14,8 @@ use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
 
 /**
  * OpenID Connect specific findings for the {@see \Sritterkh\OAuth\Security\SecurityScorer}.
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class OpenIdConnectSecurityCheck implements SecurityCheck
 {

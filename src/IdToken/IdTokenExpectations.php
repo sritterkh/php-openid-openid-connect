@@ -12,6 +12,8 @@ use Sritterkh\Jose\Jwk\JwkSet;
 
 /**
  * What an ID token must satisfy.
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class IdTokenExpectations
 {

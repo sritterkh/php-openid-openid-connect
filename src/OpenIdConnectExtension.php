@@ -15,6 +15,8 @@ use WeakMap;
 
 /**
  * Turns an OAuth client into an OpenID Connect relying party: adds "openid", "nonce", "max_age" and validates ID tokens.
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class OpenIdConnectExtension implements Extension
 {

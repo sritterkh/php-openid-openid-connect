@@ -14,6 +14,8 @@ use Sritterkh\OAuth\Http\UrlPolicy;
  *
  * "iss" must be the configured provider. "target_link_uri" is attacker-controllable and must only be used if it
  * points to an allowed location (open redirect protection, section 4 and RFC 9700, section 4.11).
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class LoginInitiation
 {

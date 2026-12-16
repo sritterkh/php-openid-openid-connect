@@ -28,6 +28,8 @@ use Sritterkh\OpenIdConnect\OpenIdConnectState;
  *
  * The "sub" must be identical to the ID token's (section 5.3.2) to prevent token substitution. Signed responses
  * must also carry the provider as "iss" and the client as "aud".
+ *
+ * @internal not covered by the backward compatibility promise; used by the sritterkh packages
  */
 final class UserInfoClient
 {
