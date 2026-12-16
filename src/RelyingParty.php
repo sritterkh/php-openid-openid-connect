@@ -14,6 +14,7 @@ use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationRedirect;
 use Sritterkh\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
 use Sritterkh\OAuth\Grant\AuthorizationCode\TransactionStore;
 use Sritterkh\OAuth\Http\Environment;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Metadata\MetadataResolver;
 use Sritterkh\OAuth\Security\SecurityReport;
 use Sritterkh\OAuth\Security\SecurityScorer;
@@ -160,6 +161,11 @@ final class RelyingParty
             $references[] = $authentication->key();
         }
         $references[] = $this->configuration->extension->options->idTokenDecryption?->keys;
+        foreach ($this->configuration->client->extensions as $extension) {
+            if ($extension instanceof Jar) {
+                $references[] = $extension->key;
+            }
+        }
 
         $public = [];
         foreach (array_filter($references) as $reference) {

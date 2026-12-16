@@ -6,12 +6,10 @@ All notable changes to `sritterkh/openid-connect` are documented in this file. T
 
 ## [Unreleased]
 
-### Changed
-
-- Unsigned ID tokens (`"alg": "none"`) are reported as such instead of as a malformed signature.
-
 ### Added
 
+- Request objects (JAR) for relying parties: `request_object_signing_alg` in registration metadata, the request object
+  key in `publicJwks()`; `claims` and `max_age` are typed members of the request object.
 - RP-initiated logout, back-channel logout (logout token validation with replay protection), front-channel
   logout, session management (`session_state`, RP iframe), registration metadata, `post_logout_redirect_uris`.
 - `AuthenticationRequest::forStepUp()` (RFC 9470) and `withAuthorizationDetails()` (RFC 9396).
@@ -32,3 +30,7 @@ All notable changes to `sritterkh/openid-connect` are documented in this file. T
 - `RelyingParty::publicJwks()` for registering client keys or serving the client's `jwks_uri`.
 - End-to-end tests against the test kit's provider.
 - `OpenIdConnectSecurityCheck` and `RelyingParty::assessSecurity()` for OpenID Connect specific findings.
+
+### Changed
+
+- Unsigned ID tokens (`"alg": "none"`) are reported as such instead of as a malformed signature.

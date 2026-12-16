@@ -17,6 +17,7 @@ use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Credential\SecretReference;
 use Sritterkh\OAuth\Exception\ConfigurationException;
 use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Registration\ClientRegistration;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
 use Sritterkh\OAuthTestKit\TestEnvironment;
@@ -86,6 +87,33 @@ final class RegistrationTest extends TestCase
         self::assertArrayNotHasKey('post_logout_redirect_uris', $post);
 
         self::assertSame('none', RegistrationMetadata::fromConfiguration($this->minimal(new NoClientAuthentication()))['token_endpoint_auth_method']);
+    }
+
+    /**
+     * OpenID Connect Dynamic Client Registration 1.0, section 2: "request_object_signing_alg".
+     */
+    #[Test]
+    public function requestObjectAlgorithmsAreRegistered(): void
+    {
+        $key = new WebTokenKeyGenerator()->generateSigningKey(SignatureAlgorithm::PS256, 'jar');
+        $reference = KeyReference::inline((string) json_encode($key->toArray()));
+        $secret = new ClientSecretPost(SecretReference::plain('a-secret-with-more-than-32-bytes-0123'));
+
+        $fixed = RelyingPartyConfiguration::builder('website')->issuer('https://op.test')->clientId('c')->clientAuthentication($secret)
+            ->redirectUri(self::REDIRECT_URI)->enable(Jar::byValue($reference, SignatureAlgorithm::PS256))->build();
+        self::assertSame('PS256', RegistrationMetadata::fromConfiguration($fixed)['request_object_signing_alg']);
+
+        $unsigned = RelyingPartyConfiguration::builder('website')->issuer('https://op.test')->clientId('c')->clientAuthentication(new NoClientAuthentication())
+            ->redirectUri(self::REDIRECT_URI)->enable(Jar::unsigned())->build();
+        self::assertSame('none', RegistrationMetadata::fromConfiguration($unsigned)['request_object_signing_alg']);
+
+        $negotiated = RelyingPartyConfiguration::builder('website')->issuer('https://op.test')->clientId('c')->clientAuthentication($secret)
+            ->redirectUri(self::REDIRECT_URI)->enable(Jar::byValue())->build();
+        self::assertArrayNotHasKey('request_object_signing_alg', RegistrationMetadata::fromConfiguration($negotiated));
+
+        $rp = RelyingParty::create($fixed, new TestEnvironment(new FakeOpenIdProvider())->environment);
+        self::assertSame(['jar'], array_map(static fn(array $jwk): mixed => $jwk['kid'] ?? null, $rp->publicJwks()['keys']));
+        self::assertArrayNotHasKey('d', $rp->publicJwks()['keys'][0] ?? []);
     }
 
     #[Test]

@@ -17,10 +17,13 @@ use Sritterkh\OAuth\Credential\SecretReference;
 use Sritterkh\OAuth\Exception\AccessDeniedException;
 use Sritterkh\OAuth\Exception\InvalidGrantException;
 use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
+use Sritterkh\OAuth\Jar\CacheRequestObjectPublisher;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Profile\Profiles;
 use Sritterkh\OAuth\Security\SecurityScorer;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
 use Sritterkh\OAuthTestKit\TestEnvironment;
+use Sritterkh\OpenIdConnect\Claims\ClaimsRequest;
 use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 use Sritterkh\OpenIdConnect\Exception\AuthenticationRequirementException;
 use Sritterkh\OpenIdConnect\RelyingParty;
@@ -151,7 +154,40 @@ final class EndToEndTest extends TestCase
         $rp->handleCallback($callback, new ArrayTransactionStore($this->session));
     }
 
-    private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false): RelyingParty
+    /**
+     * RFC 9101 against the provider: by value, by reference and pushed (PAR), with a provider requiring signed
+     * request objects.
+     */
+    #[Test]
+    public function requestObjectsAreAcceptedByTheProvider(): void
+    {
+        $key = openssl_pkey_new(['private_key_type' => \OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        self::assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
+        self::assertTrue(openssl_pkey_export($key, $pem));
+        self::assertIsString($pem);
+        $authentication = new AutomaticClientAuthentication(null, KeyReference::inline($pem));
+        $publisher = new CacheRequestObjectPublisher($this->test->cache, 'https://rp.test/request-objects/', $this->provider->clock);
+        $this->provider->requireSignedRequestObjects()->fetchRequestObjectsWith(
+            static fn(string $uri): ?string => $publisher->find(substr($uri, \strlen('https://rp.test/request-objects/'))),
+        );
+
+        $pushed = $this->relyingParty($authentication, jar: Jar::byValue());
+        $this->provider->registerClient('website', null, [self::REDIRECT_URI], JwkSet::fromArray($pushed->publicJwks()));
+        self::assertSame('alice', $this->login($pushed, new AuthenticationRequest()->withClaims(ClaimsRequest::create()->withUserInfoClaim('email', essential: true)))->subject());
+        self::assertSame(['userinfo' => ['email' => ['essential' => true]]], $this->provider->requestObjects[0]['claims']['claims'] ?? null);
+
+        $this->provider->withMetadata(['pushed_authorization_request_endpoint' => null]);
+        $this->test->cache->clear();
+        self::assertSame('alice', $this->login($this->relyingParty($authentication, jar: Jar::byValue()))->subject());
+        self::assertSame('alice', $this->login($this->relyingParty($authentication, jar: Jar::byReference($publisher)))->subject());
+        self::assertCount(3, $this->provider->requestObjects);
+
+        $this->test->cache->clear();
+        $this->expectException(\Sritterkh\OAuth\Exception\ProviderIncompatibleException::class);
+        $this->relyingParty($authentication)->authorize();
+    }
+
+    private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false, ?Jar $jar = null): RelyingParty
     {
         $builder = RelyingPartyConfiguration::builder('website')
             ->issuer($this->provider->issuer)
@@ -159,6 +195,9 @@ final class EndToEndTest extends TestCase
             ->clientAuthentication($authentication)
             ->redirectUri(self::REDIRECT_URI)
             ->scopes('profile', 'email');
+        if ($jar !== null) {
+            $builder->enable($jar);
+        }
         if ($oauth21) {
             $builder->profile(Profiles::oauth21())->setting(\Sritterkh\OAuth\Profile\Setting::TokenSigningAlgorithms, ['ES256', 'PS256', 'EdDSA']);
         }

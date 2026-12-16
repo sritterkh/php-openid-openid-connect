@@ -6,6 +6,7 @@ namespace Sritterkh\OpenIdConnect\Registration;
 
 use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
 use Sritterkh\OAuth\ClientAuth\ClientAuthenticationMethod;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 
 /**
@@ -56,6 +57,12 @@ final class RegistrationMetadata
         }
         if ($options->defaultMaxAge !== null) {
             $metadata['default_max_age'] = $options->defaultMaxAge;
+        }
+        foreach ($configuration->client->extensions as $extension) {
+            if ($extension instanceof Jar && ($extension->unsigned || $extension->algorithm !== null)) {
+                // OpenID Connect Dynamic Client Registration 1.0, section 2.
+                $metadata['request_object_signing_alg'] = $extension->unsigned ? 'none' : $extension->algorithm?->value;
+            }
         }
         if ($publicJwks !== null && ($publicJwks['keys'] ?? []) !== []) {
             $metadata['jwks'] = $publicJwks;
