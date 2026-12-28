@@ -33,6 +33,7 @@ final class OpenIdConnectSecurityCheck implements SecurityCheck
                 SecurityRating::fromScore(SecurityRanking::signatureAlgorithm($options->idTokenSigningAlgorithm)),
                 'openid_connect.id_token_signing_algorithm',
                 \sprintf('ID tokens are only accepted when signed with the registered algorithm %s.', $options->idTokenSigningAlgorithm->value),
+                parameters: [$options->idTokenSigningAlgorithm->value],
             );
         }
 
@@ -44,6 +45,7 @@ final class OpenIdConnectSecurityCheck implements SecurityCheck
                 \sprintf('ID tokens may also be addressed to %s.', implode(', ', $options->trustedAudiences)),
                 'Only trust additional audiences that are part of the same application.',
                 'OpenID Connect Core 1.0, section 3.1.3.7',
+                [implode(', ', $options->trustedAudiences)],
             );
         }
 
