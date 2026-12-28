@@ -2,21 +2,21 @@
 
 **A complete, secure-by-default OpenID Connect relying party for PHP — framework-agnostic and profile-driven.**
 
-[![CI](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/sritterkh/php-oauth-oidc/graph/badge.svg?flag=openid-connect)](https://codecov.io/gh/sritterkh/php-oauth-oidc?flags[0]=openid-connect)
-[![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](https://github.com/sritterkh/php-oauth-oidc/blob/main/phpstan.neon.dist)
+[![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/sritterkh/php-openid/graph/badge.svg?flag=openid-connect)](https://codecov.io/gh/sritterkh/php-openid?flags[0]=openid-connect)
+[![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](https://github.com/sritterkh/php-openid/blob/main/phpstan.neon.dist)
 [![Packagist Version](https://img.shields.io/packagist/v/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect)
 [![Downloads](https://img.shields.io/packagist/dt/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect)
 [![PHP](https://img.shields.io/packagist/dependency-v/sritterkh/openid-connect/php.svg)](https://packagist.org/packages/sritterkh/openid-connect)
 [![License](https://img.shields.io/packagist/l/sritterkh/openid-connect.svg)](LICENSE)
 
-Part of [php-oauth-oidc](https://github.com/sritterkh/php-oauth-oidc). Builds on
-[`sritterkh/oauth-client`](https://github.com/sritterkh/php-oauth-client): all OAuth features, security profiles,
+Part of [php-openid](https://github.com/sritterkh/php-openid). Builds on
+[`sritterkh/oauth-client`](https://github.com/sritterkh/php-openid-oauth-client): all OAuth features, security profiles,
 negotiation and the security scorer apply. Your framework provides routing, sessions and user management.
 
 > [!NOTE]
-> This is a read-only split of the php-oauth-oidc monorepository. Please open issues and pull requests
-> [there](https://github.com/sritterkh/php-oauth-oidc).
+> This is a read-only split of the php-openid monorepository. Please open issues and pull requests
+> [there](https://github.com/sritterkh/php-openid).
 
 ## Features
 
@@ -110,7 +110,7 @@ Failures raise `InvalidIdTokenException`; unmet acr or max_age requirements rais
 
 ## Configuration from arrays
 
-The schema of [`sritterkh/oauth-client`](https://github.com/sritterkh/php-oauth-client#configuration-from-arrays) plus
+The schema of [`sritterkh/oauth-client`](https://github.com/sritterkh/php-openid-oauth-client#configuration-from-arrays) plus
 `openid_connect`; `discovery` defaults to `openid` and `openid` is added to the scopes.
 
 ```php
@@ -204,7 +204,7 @@ $rp->publicJwks();                 // public client keys for registration or the
 
 ## Testing your integration
 
-[`sritterkh/oauth-test-kit`](https://github.com/sritterkh/php-oauth-test-kit) contains an in-process OpenID Provider for end-to-end tests
+[`sritterkh/oauth-test-kit`](https://github.com/sritterkh/php-openid-oauth-test-kit) contains an in-process OpenID Provider for end-to-end tests
 of complete login flows without network access.
 
 ## License
