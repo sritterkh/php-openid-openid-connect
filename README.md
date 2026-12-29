@@ -1,6 +1,6 @@
 # sritterkh/openid-connect
 
-**A complete, secure-by-default OpenID Connect relying party for PHP — framework-agnostic and profile-driven.**
+OpenID Connect relying party for PHP: login, ID token validation, UserInfo, claims and logout.
 
 [![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/sritterkh/php-openid/graph/badge.svg?flag=openid-connect)](https://codecov.io/gh/sritterkh/php-openid?flags[0]=openid-connect)
@@ -10,9 +10,10 @@
 [![PHP](https://img.shields.io/packagist/dependency-v/sritterkh/openid-connect/php.svg)](https://packagist.org/packages/sritterkh/openid-connect)
 [![License](https://img.shields.io/packagist/l/sritterkh/openid-connect.svg)](LICENSE)
 
-Part of [php-openid](https://github.com/sritterkh/php-openid). Builds on
-[`sritterkh/oauth-client`](https://github.com/sritterkh/php-openid-oauth-client): all OAuth features, security profiles,
-negotiation and the security scorer apply. Your framework provides routing, sessions and user management.
+Part of [php-openid](https://github.com/sritterkh/php-openid). It is built on
+[`sritterkh/oauth-client`](https://github.com/sritterkh/php-openid-oauth-client), so the OAuth features, security
+profiles, negotiation and the security scorer all work here too. Routing, sessions and user management come from your
+framework.
 
 > [!NOTE]
 > This is a read-only split of the php-openid monorepository. Please open issues and pull requests
@@ -26,7 +27,6 @@ negotiation and the security scorer apply. Your framework provides routing, sess
 | OpenID Connect Discovery 1.0 | Provider metadata validation, WebFinger issuer discovery |
 | Initiating User Registration via OpenID Connect | `prompt=create` with provider support check |
 | EAP ACR Values | `phr`/`phrh`, required authentication strength |
-
 | OpenID Connect RP-Initiated Logout 1.0 | End session redirect with `id_token_hint`, registered `post_logout_redirect_uris`, state check |
 | OpenID Connect Back-Channel Logout 1.0 | Complete logout token validation, `jti` replay protection, session matching |
 | OpenID Connect Front-Channel Logout 1.0 | `iss`/`sid` validation, response headers |
@@ -90,14 +90,14 @@ $rp->authorize(new AuthenticationRequest()
 $rp->authorize(new AuthenticationRequest()->forRegistration()); // prompt=create
 ```
 
-`openid` and a fresh `nonce` are always added. With `offline_access`, `prompt=consent` is added as required by Core,
-section 11 (disable with `offlineAccessRequiresConsent(false)` if your provider does not need it).
+The client always adds `openid` and a fresh `nonce`. If `offline_access` is requested, it also adds `prompt=consent`
+as Core, section 11 requires. Providers that don't need it: `offlineAccessRequiresConsent(false)`.
 
 ## ID token validation
 
-Every ID token is checked as specified in Core 1.0, section 3.1.3.7 and RFC 8725:
+ID tokens are checked as Core 1.0, section 3.1.3.7 and RFC 8725 specify:
 
-- decryption if configured (unencrypted tokens are then rejected) — and rejection of encrypted tokens otherwise
+- decryption if configured (unencrypted tokens are then rejected); without decryption, encrypted tokens are rejected
 - signature with the provider's keys (automatic refresh on key rotation), allowed algorithms from profiles, provider
   metadata and an optionally registered algorithm; HMAC only with a client secret and only if profiles allow it
 - `typ` absent or `JWT` (no logout tokens, access tokens or DPoP proofs passed off as ID tokens)
@@ -136,17 +136,18 @@ $configuration = RelyingPartyConfiguration::fromArray('website', [
 ## UserInfo and claims
 
 UserInfo is fetched after login (disable with `fetch_userinfo`), or explicitly with `$rp->userInfo($tokens, $idToken)`.
-Signed and encrypted responses are verified; the `sub` must equal the ID token's. `Claims` offers typed accessors for
-all standard claims; UserInfo never overrides protocol claims or `sub`.
+Signed and encrypted responses are verified, and `sub` has to match the one in the ID token. `Claims` has typed
+accessors for all standard claims. UserInfo never overrides protocol claims or `sub`.
 
 Claims are also available by source: `$result->claimsFrom(ClaimSource::IdToken)`, `ClaimSource::UserInfo` and
 `ClaimSource::AccessToken`. Some providers put roles or groups only into the access token (Keycloak's
 `realm_access.roles`, Entra ID's `roles`). With `access_token_claims`, access tokens issued as JWT (RFC 9068) are read
-after login and refresh: signed with an asymmetric algorithm by a key of the provider, `iss`, `exp`, `nbf` and `typ`
-(`at+jwt` or `JWT`) are checked, the audience is not (it names the resource server). Opaque, encrypted or invalid
-access tokens have no claims; the reason is logged. Access token claims are never part of `claims()`.
+after login and refresh. The token must be signed with an asymmetric algorithm by a key of the provider, and `iss`,
+`exp`, `nbf` and `typ` (`at+jwt` or `JWT`) are checked. The audience isn't, since it names the resource server. Opaque,
+encrypted or invalid access tokens yield no claims, and the reason goes to the log. Access token claims never end up in
+`claims()`.
 
-Aggregated and distributed claims of external claims providers are resolved only for providers you trust:
+Aggregated and distributed claims from external claims providers are only resolved for providers you trust:
 
 ```php
 $rp = $rp->withClaimSourceResolver(new class implements ClaimSourceResolver {
@@ -212,8 +213,8 @@ $rp->publicJwks();                 // public client keys for registration or the
 
 ## Testing your integration
 
-[`sritterkh/oauth-test-kit`](https://github.com/sritterkh/php-openid-oauth-test-kit) contains an in-process OpenID Provider for end-to-end tests
-of complete login flows without network access.
+[`sritterkh/oauth-test-kit`](https://github.com/sritterkh/php-openid-oauth-test-kit) has an in-process OpenID Provider,
+so end-to-end tests of whole login flows run without network access.
 
 ## License
 
