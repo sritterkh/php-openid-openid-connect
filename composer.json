@@ -27,13 +27,13 @@
     "require": {
         "php": ">=8.4",
         "ext-json": "*",
-        "sritterkh/jose": "self.version",
-        "sritterkh/oauth-client": "self.version",
+        "sritterkh/jose": "^1.1",
+        "sritterkh/oauth-client": "^1.1",
         "psr/http-message": "^1.1 || ^2.0"
     },
     "require-dev": {
-        "sritterkh/jose-web-token": "self.version",
-        "sritterkh/oauth-test-kit": "self.version",
+        "sritterkh/jose-web-token": "^1.1",
+        "sritterkh/oauth-test-kit": "^1.1",
         "nyholm/psr7": "^1.8.2",
         "phpunit/phpunit": "^12.5 || ^13.5"
     },
@@ -53,5 +53,10 @@
     },
     "config": {
         "sort-packages": true
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
     }
 }
