@@ -128,6 +128,7 @@ $configuration = RelyingPartyConfiguration::fromArray('website', [
         'id_token_decryption' => ['key' => 'file:///etc/oauth/enc.pem'], // optional
         'offline_access_requires_consent' => true,
         'fetch_userinfo' => true,
+        'access_token_claims' => false,                 // read claims of JWT access tokens
     ],
 ]);
 ```
@@ -137,6 +138,13 @@ $configuration = RelyingPartyConfiguration::fromArray('website', [
 UserInfo is fetched after login (disable with `fetch_userinfo`), or explicitly with `$rp->userInfo($tokens, $idToken)`.
 Signed and encrypted responses are verified; the `sub` must equal the ID token's. `Claims` offers typed accessors for
 all standard claims; UserInfo never overrides protocol claims or `sub`.
+
+Claims are also available by source: `$result->claimsFrom(ClaimSource::IdToken)`, `ClaimSource::UserInfo` and
+`ClaimSource::AccessToken`. Some providers put roles or groups only into the access token (Keycloak's
+`realm_access.roles`, Entra ID's `roles`). With `access_token_claims`, access tokens issued as JWT (RFC 9068) are read
+after login and refresh: signed with an asymmetric algorithm by a key of the provider, `iss`, `exp`, `nbf` and `typ`
+(`at+jwt` or `JWT`) are checked, the audience is not (it names the resource server). Opaque, encrypted or invalid
+access tokens have no claims; the reason is logged. Access token claims are never part of `claims()`.
 
 Aggregated and distributed claims of external claims providers are resolved only for providers you trust:
 

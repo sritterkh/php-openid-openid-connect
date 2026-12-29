@@ -19,9 +19,11 @@ use Sritterkh\OAuth\Metadata\MetadataResolver;
 use Sritterkh\OAuth\Security\SecurityReport;
 use Sritterkh\OAuth\Security\SecurityScorer;
 use Sritterkh\OAuth\Token\TokenSet;
+use Sritterkh\OpenIdConnect\AccessToken\JwtAccessTokenReader;
 use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
 use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 use Sritterkh\OpenIdConnect\Discovery\ProviderMetadata;
+use Sritterkh\OpenIdConnect\Exception\InvalidAccessTokenException;
 use Sritterkh\OpenIdConnect\Exception\InvalidIdTokenException;
 use Sritterkh\OpenIdConnect\IdToken\IdToken;
 use Sritterkh\OpenIdConnect\Login\InitiatedLogin;
@@ -215,7 +217,7 @@ final class RelyingParty
         $tokens = $this->oauth->refreshTokens()->refresh($previous->tokens);
         $raw = $tokens->parameter('id_token');
         if (!\is_string($raw)) {
-            return new AuthenticationResult($previous->idToken, $tokens, $previous->transaction, $previous->userInfo);
+            return new AuthenticationResult($previous->idToken, $tokens, $previous->transaction, $previous->userInfo, $previous->sessionState, $this->accessTokenClaims($tokens));
         }
 
         $idToken = $this->validated($raw);
@@ -233,7 +235,33 @@ final class RelyingParty
             throw InvalidIdTokenException::because(\sprintf('"%s" of the refreshed ID token differs from the original one', $mismatch));
         }
 
-        return new AuthenticationResult($idToken, $tokens, $previous->transaction, $previous->userInfo);
+        return new AuthenticationResult($idToken, $tokens, $previous->transaction, $previous->userInfo, $previous->sessionState, $this->accessTokenClaims($tokens));
+    }
+
+    /**
+     * The claims of a JWT access token, if enabled; null if the access token has none for the client (logged).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function accessTokenClaims(TokenSet $tokens): ?array
+    {
+        if (!$this->state->options->accessTokenClaims) {
+            return null;
+        }
+        $context = $this->oauth->context;
+        try {
+            return new JwtAccessTokenReader($context->environment->jose, $this->state->providerKeys())->read(
+                $tokens->accessToken,
+                $context->configuration->issuer,
+                $context->negotiated()->tokenSigningAlgorithms,
+                $context->environment->clock->now(),
+                $context->configuration->policy->maxClockSkew(),
+            );
+        } catch (InvalidAccessTokenException $exception) {
+            $context->environment->logger->warning('{message}; claims of the access token are not available.', ['message' => $exception->getMessage()]);
+
+            return null;
+        }
     }
 
     private function result(AuthorizationCodeResult $result): AuthenticationResult
@@ -251,7 +279,7 @@ final class RelyingParty
 
         $sessionState = $result->responseParameters['session_state'] ?? null;
 
-        return new AuthenticationResult($idToken, $result->tokens, $result->transaction, $userInfo, \is_string($sessionState) && $sessionState !== '' ? $sessionState : null);
+        return new AuthenticationResult($idToken, $result->tokens, $result->transaction, $userInfo, \is_string($sessionState) && $sessionState !== '' ? $sessionState : null, $this->accessTokenClaims($result->tokens));
     }
 
     private function validated(string $raw): IdToken

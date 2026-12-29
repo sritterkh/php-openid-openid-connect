@@ -20,6 +20,8 @@ final class OpenIdConnectOptions
      * @param bool                     $offlineAccessRequiresConsent adds prompt=consent with offline_access (Core, section 11)
      * @param bool                     $fetchUserInfo             fetch claims from the UserInfo endpoint after login
      * @param list<string>             $postLogoutRedirectUris    registered "post_logout_redirect_uris" (RP-initiated logout)
+     * @param bool                     $accessTokenClaims         read the claims of JWT access tokens (RFC 9068) after login, see
+     *                                                            {@see \Sritterkh\OpenIdConnect\AuthenticationResult::claimsFrom()}
      */
     public function __construct(
         public readonly array $trustedAudiences = [],
@@ -30,6 +32,7 @@ final class OpenIdConnectOptions
         public readonly bool $offlineAccessRequiresConsent = true,
         public readonly bool $fetchUserInfo = true,
         public readonly array $postLogoutRedirectUris = [],
+        public readonly bool $accessTokenClaims = false,
     ) {
         if ($defaultMaxAge !== null && $defaultMaxAge < 0) {
             throw new InvalidArgumentException('The default max_age must not be negative.');

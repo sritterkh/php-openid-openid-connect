@@ -26,6 +26,7 @@ use Sritterkh\OAuth\Profile\Profiles;
 use Sritterkh\OAuth\Security\SecurityScorer;
 use Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider;
 use Sritterkh\OAuthTestKit\TestEnvironment;
+use Sritterkh\OpenIdConnect\Claims\ClaimSource;
 use Sritterkh\OpenIdConnect\Claims\ClaimsRequest;
 use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 use Sritterkh\OpenIdConnect\Exception\AuthenticationRequirementException;
@@ -77,6 +78,62 @@ final class EndToEndTest extends TestCase
         $rp->oauth->revocation()->revokeTokenSet($refreshed->tokens);
         $this->expectException(InvalidGrantException::class);
         $rp->refresh($refreshed);
+    }
+
+    #[Test]
+    public function claimsAreAvailableBySource(): void
+    {
+        $this->provider->registerClient('website', self::SECRET, [self::REDIRECT_URI])
+            ->addUserInfoClaims('alice', ['department' => 'sales'])
+            ->issueJwtAccessTokens(['alice' => ['realm_access' => ['roles' => ['editor']]]]);
+        $rp = RelyingParty::create(RelyingPartyConfiguration::fromArray('website', [
+            'issuer' => $this->provider->issuer,
+            'client' => ['id' => 'website', 'authentication' => ['method' => 'auto', 'secret' => 'plain:' . self::SECRET]],
+            'redirect_uris' => [self::REDIRECT_URI],
+            'scopes' => ['profile', 'email'],
+            'openid_connect' => ['access_token_claims' => true],
+        ]), $this->test->environment);
+
+        $result = $this->login($rp);
+
+        self::assertSame('Alice', $result->claimsFrom(ClaimSource::IdToken)['name'] ?? null);
+        self::assertArrayNotHasKey('department', $result->claimsFrom(ClaimSource::IdToken));
+        self::assertSame('sales', $result->claimsFrom(ClaimSource::UserInfo)['department'] ?? null);
+        self::assertSame(['roles' => ['editor']], $result->claimsFrom(ClaimSource::AccessToken)['realm_access'] ?? null);
+        self::assertSame('https://op.test/api', $result->claimsFrom(ClaimSource::AccessToken)['aud'] ?? null);
+        self::assertSame('sales', $result->claims()->get('department'), 'the combined claims are unchanged');
+        self::assertNull($result->claims()->get('realm_access'), 'access token claims are never combined with user claims');
+
+        $refreshed = $rp->refresh($result);
+        self::assertNotSame($result->tokens->accessToken, $refreshed->tokens->accessToken);
+        self::assertSame(['roles' => ['editor']], $refreshed->claimsFrom(ClaimSource::AccessToken)['realm_access'] ?? null, 'the claims of the new access token');
+    }
+
+    #[Test]
+    public function opaqueAccessTokensHaveNoClaims(): void
+    {
+        $this->provider->registerClient('website', self::SECRET, [self::REDIRECT_URI]);
+        $rp = RelyingParty::create(RelyingPartyConfiguration::fromArray('website', [
+            'issuer' => $this->provider->issuer,
+            'client' => ['id' => 'website', 'authentication' => ['method' => 'auto', 'secret' => 'plain:' . self::SECRET]],
+            'redirect_uris' => [self::REDIRECT_URI],
+            'openid_connect' => ['access_token_claims' => true],
+        ]), $this->test->environment);
+
+        $result = $this->login($rp);
+
+        self::assertNull($result->accessTokenClaims);
+        self::assertSame([], $result->claimsFrom(ClaimSource::AccessToken));
+    }
+
+    #[Test]
+    public function accessTokenClaimsAreOnlyReadIfEnabled(): void
+    {
+        $this->provider->registerClient('website', self::SECRET, [self::REDIRECT_URI])->issueJwtAccessTokens();
+
+        $result = $this->login($this->relyingParty(new AutomaticClientAuthentication(SecretReference::plain(self::SECRET))));
+
+        self::assertNull($result->accessTokenClaims);
     }
 
     #[Test]

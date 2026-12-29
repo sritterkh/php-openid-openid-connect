@@ -36,6 +36,8 @@ final class RelyingPartyConfigurationBuilder
     private bool $offlineAccessRequiresConsent = true;
     private bool $fetchUserInfo = true;
 
+    private bool $accessTokenClaims = false;
+
     /** @var list<string> */
     private array $postLogoutRedirectUris = [];
 
@@ -173,6 +175,16 @@ final class RelyingPartyConfigurationBuilder
     }
 
     /**
+     * Reads the claims of JWT access tokens (RFC 9068) after login.
+     */
+    public function accessTokenClaims(bool $read): self
+    {
+        $this->accessTokenClaims = $read;
+
+        return $this;
+    }
+
+    /**
      * A registered "post_logout_redirect_uri" for RP-initiated logout.
      */
     public function postLogoutRedirectUri(string $uri): self
@@ -193,6 +205,7 @@ final class RelyingPartyConfigurationBuilder
             $this->offlineAccessRequiresConsent,
             $this->fetchUserInfo,
             $this->postLogoutRedirectUris,
+            $this->accessTokenClaims,
         ));
 
         return RelyingPartyConfiguration::fromClientConfiguration(

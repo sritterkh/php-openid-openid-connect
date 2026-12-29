@@ -22,7 +22,7 @@ use Sritterkh\OpenIdConnect\OpenIdConnectExtension;
  */
 final class RelyingPartyConfiguration
 {
-    private const OPTION_KEYS = ['trusted_audiences', 'require_auth_time', 'default_max_age', 'id_token_signing_algorithm', 'id_token_decryption', 'offline_access_requires_consent', 'fetch_userinfo', 'post_logout_redirect_uris'];
+    private const OPTION_KEYS = ['trusted_audiences', 'require_auth_time', 'default_max_age', 'id_token_signing_algorithm', 'id_token_decryption', 'offline_access_requires_consent', 'fetch_userinfo', 'post_logout_redirect_uris', 'access_token_claims'];
 
     private function __construct(
         public readonly ClientConfiguration $client,
@@ -52,7 +52,8 @@ final class RelyingPartyConfiguration
     /**
      * Same schema as {@see ClientConfiguration::fromArray()}, plus an optional "openid_connect" object:
      * trusted_audiences, require_auth_time, default_max_age, id_token_signing_algorithm, id_token_decryption
-     * ({key, key_passphrase, algorithms, content_algorithms}), offline_access_requires_consent, fetch_userinfo.
+     * ({key, key_passphrase, algorithms, content_algorithms}), offline_access_requires_consent, fetch_userinfo,
+     * post_logout_redirect_uris, access_token_claims.
      * "discovery" defaults to "openid" and "openid" is added to the scopes.
      *
      * @param array<string, mixed> $config
@@ -120,6 +121,7 @@ final class RelyingPartyConfiguration
             self::flag($options, 'offline_access_requires_consent', true),
             self::flag($options, 'fetch_userinfo', true),
             $postLogout,
+            self::flag($options, 'access_token_claims', false),
         );
     }
 

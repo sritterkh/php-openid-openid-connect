@@ -4,6 +4,14 @@ All notable changes to `sritterkh/openid-connect` are documented in this file. T
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Claims by source: `AuthenticationResult::claimsFrom(ClaimSource)` for ID token, UserInfo and access token.
+- Option `access_token_claims` (builder: `accessTokenClaims()`): claims of access tokens issued as JWT (RFC 9068),
+  read after login and refresh with signature, issuer, expiry and type checks; `InvalidAccessTokenException`.
+
 ## [1.0.0] - 2026-12-28
 
 First stable release.
