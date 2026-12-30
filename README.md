@@ -1,6 +1,7 @@
 # sritterkh/openid-connect
 
-OpenID Connect relying party for PHP: login, ID token validation, UserInfo, claims and logout.
+The OpenID Connect relying party for PHP: login with any OpenID Provider, complete ID token validation, UserInfo,
+claims and every logout specification, tested against the OpenID Foundation conformance suite.
 
 [![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/sritterkh/php-openid/graph/badge.svg?flag=openid-connect)](https://codecov.io/gh/sritterkh/php-openid?flags[0]=openid-connect)
@@ -38,6 +39,12 @@ framework.
 ```bash
 composer require sritterkh/openid-connect sritterkh/jose-web-token
 ```
+
+The library talks to the provider through PSR interfaces, so you also need a PSR-18 HTTP client, PSR-17 factories and
+a PSR-16 cache, for example `symfony/http-client`, `nyholm/psr7` and `symfony/cache` (or Guzzle, or what your
+framework provides). The [installation guide](https://sritterkh.github.io/php-openid/installation/) explains each
+service and shows complete setups; [getting started](https://sritterkh.github.io/php-openid/getting-started/) builds a
+working login in two files.
 
 ## Quick start
 
